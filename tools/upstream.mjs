@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] || 'D:/C#project/FFmpegFreeUI');
-const revision = '93870188938273675005703bbf5302fdcc4c3771';
+const revision = 'ffae85c1090386aef86b26ac403707b5f623b067';
 // 直接读取 Git 中的固定版本，避免本地修改和检出换行规则影响生成结果。
 const upstreamFile = relative => execFileSync('git', ['show', `${revision}:${relative}`], { cwd: root, encoding: 'utf8' });
 await mkdir('tools/oracle/generated', { recursive: true });
@@ -21,7 +21,7 @@ const sources = [
   [base + '预设区段_高级流控制_v6.vb', 210], [base + '预设区段_输出解码编码_v6.vb', 252],
   [base + '预设存储_v6.vb', 96, 113]
 ];
-const manifest = { repository: 'https://github.com/Lake1059/FFmpegFreeUI', revision, version: '6.6.0', sources: [] };
+const manifest = { repository: 'https://github.com/Lake1059/FFmpegFreeUI', revision, version: '6.6.6', sources: [] };
 for (const [relative, start, end] of sources) {
   const content = upstreamFile(relative);
   manifest.sources.push({ path: relative, sha256: createHash('sha256').update(content).digest('hex'), start, end });

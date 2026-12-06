@@ -1,15 +1,15 @@
 {
   "repository": "https://github.com/Lake1059/FFmpegFreeUI",
-  "revision": "93870188938273675005703bbf5302fdcc4c3771",
-  "version": "6.6.0",
+  "revision": "ffae85c1090386aef86b26ac403707b5f623b067",
+  "version": "6.6.6",
   "sources": [
     {
       "path": "FFmpegFreeUI/功能/视频编码器数据库_v6.vb",
-      "sha256": "5b76585103d11dad620388072458bbde492e8319d3770ce37baebfce2170ee57"
+      "sha256": "fc3da730aca288479b14a0bb1122ec34688912e8816349e1fe99cdbd9c26bd71"
     },
     {
       "path": "FFmpegFreeUI/功能/音频编码器数据库_v6.vb",
-      "sha256": "0d7350ffde10d30592bf0f68873504ef8e92227cfba6261da71d9eb7781b6fd6"
+      "sha256": "cf145e8cceaa4fb25e1e79e8821c15ac6d93e7d6de71c15534ecdc6b62b12e0b"
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/预设数据_v6.vb",
@@ -17,7 +17,7 @@
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/开发者内置预设_v6.vb",
-      "sha256": "e2585a38eca9dd1422bd0dd6cb0dc0499d593eb8c4735ef3f5721fb82c17b62f"
+      "sha256": "1eceeac3fbbffec1dc549f118941475d7f4663bb0add376ef06cd007d4e40d19"
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/预设命令行核心_v6.vb",

@@ -1859,12 +1859,10 @@
       "配置文件": {
         "参数名": "-profile:v",
         "值列表": [
-          "main",
-          "high",
-          "professional"
+          "main"
         ],
         "默认值": "",
-        "值范围说明": "main/high/professional",
+        "值范围说明": "main",
         "值说明": {}
       },
       "场景优化": {
@@ -1923,7 +1921,7 @@
     "av1_nvenc": {
       "名称": "av1_nvenc",
       "命令行编码器名": "av1_nvenc",
-      "描述": "NVIDIA NVENC AV1 硬件编码。",
+      "描述": "消费级：RTX Spark N1X | RTX50 | RTX40\r\n工作站：RTX PRO Blackwell（工作站版） | RTX Ada\r\n数据中心：RTX PRO Blackwell（服务器版） | NVIDIA L 系列",
       "分类名称": "AV1",
       "类型": "视频",
       "编码预设": {
@@ -2082,7 +2080,7 @@
     "av1_qsv": {
       "名称": "av1_qsv",
       "命令行编码器名": "av1_qsv",
-      "描述": "Intel Quick Sync AV1 硬件编码。",
+      "描述": "消费级：Arc G3 核显 | Core Series 3 核显 | Core Ultra 核显 | Arc B | Arc A\r\n工作站：Arc Pro B | Arc Pro A\r\n数据中心：Data Center GPU Flex",
       "分类名称": "AV1",
       "类型": "视频",
       "编码预设": {
@@ -2143,7 +2141,7 @@
         },
         {
           "参数名": "-look_ahead_depth",
-          "描述": "前瞻深度：0~100，越大延迟和显存占用越高"
+          "描述": "前瞻深度：0~100，AV1/HEVC 需启用 -extbrc，越大延迟和显存占用越高"
         },
         {
           "参数名": "-qsv_params",
@@ -2171,7 +2169,7 @@
     "av1_amf": {
       "名称": "av1_amf",
       "命令行编码器名": "av1_amf",
-      "描述": "AMD AMF AV1 硬件编码。",
+      "描述": "消费级：Ryzen AI Max 300/400 核显 | RX 9000 | Radeon 800M | Radeon 700M | Radeon RX 7000\r\n工作站：AI PRO R9000 | PRO W7000",
       "分类名称": "AV1",
       "类型": "视频",
       "编码预设": {
@@ -2201,6 +2199,7 @@
           "transcoding",
           "ultralowlatency",
           "lowlatency",
+          "webcam",
           "high_quality",
           "lowlatency_high_quality"
         ],
@@ -2237,11 +2236,11 @@
       "特殊参数列表": [
         {
           "参数名": "-rc",
-          "描述": "码率模式：cqp=固定 QP，cbr/vbr=目标码率，qvbr/hqvbr=质量优先"
+          "描述": "码率模式：cqp=固定 QP，cbr/hqcbr=恒定码率，vbr_latency/vbr_peak=受限可变码率，qvbr/hqvbr=质量优先"
         },
         {
           "参数名": "-qvbr_quality_level",
-          "描述": "QVBR 质量（需 qvbr/hqvbr）：-1=自动，0~51，越低越清晰"
+          "描述": "QVBR 质量（配合 -rc qvbr）：-1=自动，0~51，越低越清晰"
         },
         {
           "参数名": "-qp_i",
@@ -2252,16 +2251,20 @@
           "描述": "P 帧 QP：-1=自动，0~255，越低越清晰"
         },
         {
-          "参数名": "-vbaq",
-          "描述": "方差自适应量化：auto=驱动决定，0=关闭，1=开启"
+          "参数名": "-aq_mode",
+          "描述": "自适应量化模式：-1=驱动决定，none=关闭，caq=上下文自适应量化"
         },
         {
           "参数名": "-high_motion_quality_boost_enable",
           "描述": "高运动质量增强：auto=驱动决定，0/1"
         },
         {
+          "参数名": "-preanalysis",
+          "描述": "预分析：auto=驱动决定，0=关闭，1=开启，启用后可设置 -pa_* 参数"
+        },
+        {
           "参数名": "-pa_paq_mode",
-          "描述": "感知自适应量化：-1=自动，0=关闭，1=内容自适应"
+          "描述": "感知自适应量化：-1=自动，none=关闭，caq=内容自适应"
         },
         {
           "参数名": "-pa_taq_mode",
@@ -2273,7 +2276,7 @@
         },
         {
           "参数名": "-pa_lookahead_buffer_depth",
-          "描述": "前瞻缓冲：-1=自动，0~41，越大延迟和显存占用越高"
+          "描述": "前瞻缓冲帧数：-1=自动，实际可用范围取决于驱动，越大延迟和显存占用越高"
         },
         {
           "参数名": "-qp_b",
@@ -2297,8 +2300,9 @@
         "-qvbr_quality_level",
         "-qp_i",
         "-qp_p",
-        "-vbaq",
+        "-aq_mode",
         "-high_motion_quality_boost_enable",
+        "-preanalysis",
         "-pa_paq_mode",
         "-pa_taq_mode",
         "-pa_caq_strength",
@@ -2309,7 +2313,7 @@
     "av1_d3d12va": {
       "名称": "av1_d3d12va",
       "命令行编码器名": "av1_d3d12va",
-      "描述": "D3D12VA AV1 硬件编码器占位项。",
+      "描述": "消费级：Core Series 3 核显 | Core Ultra 核显 | RX 9000 | RTX50 | Arc B | Radeon 700M（部分） | Radeon RX 7000 | RTX40 | Intel Arc A\r\n工作站：RTX PRO Blackwell | RTX Ada",
       "分类名称": "AV1",
       "类型": "视频",
       "编码预设": {
@@ -2351,7 +2355,24 @@
         "默认值": "",
         "值范围说明": ""
       },
-      "特殊参数列表": [],
+      "特殊参数列表": [
+        {
+          "参数名": "-rc_mode",
+          "描述": "码率模式：auto/CQP/CBR/VBR/QVBR，CQP=固定 QP，CBR=固定码率，QVBR=质量优先"
+        },
+        {
+          "参数名": "-qp",
+          "描述": "固定 QP（配合 CQP）：0~52，越低越清晰"
+        },
+        {
+          "参数名": "-tier",
+          "描述": "AV1 层级：main/high"
+        },
+        {
+          "参数名": "-tiles",
+          "描述": "图块列数和行数：如 2x2，默认自动"
+        }
+      ],
       "必要参数列表": [],
       "默认附加参数列表": [],
       "是否复制流": false,
@@ -2362,7 +2383,11 @@
       "支持二次编码": false,
       "特殊参数名列表": [
         "-profile:v",
-        "-pix_fmt"
+        "-pix_fmt",
+        "-rc_mode",
+        "-qp",
+        "-tier",
+        "-tiles"
       ]
     },
     "av1_mf": {
@@ -2534,7 +2559,7 @@
     "av1_vulkan": {
       "名称": "av1_vulkan",
       "命令行编码器名": "av1_vulkan",
-      "描述": "Vulkan AV1 硬件编码。",
+      "描述": "消费级：RX 9000 | RTX50 | Radeon RX 7000 | RTX40\r\n工作站：RTX PRO Blackwell | RTX Ada",
       "分类名称": "AV1",
       "类型": "视频",
       "编码预设": {
@@ -2596,11 +2621,11 @@
         },
         {
           "参数名": "-rc_mode",
-          "描述": "码率模式：CQP=固定 QP，CBR=固定码率，VBR=目标码率，可用值取决于驱动"
+          "描述": "码率模式：auto/driver/cqp/cbr/vbr，cqp=固定 QP，cbr=固定码率，vbr=可变码率"
         },
         {
           "参数名": "-qp",
-          "描述": "固定 QP（配合 CQP）：-1=自动，0~255，越低越清晰"
+          "描述": "固定 QP（配合 cqp）：-1=自动，0~255，越低越清晰"
         },
         {
           "参数名": "-usage",
@@ -2743,7 +2768,7 @@
     "hevc_nvenc": {
       "名称": "hevc_nvenc",
       "命令行编码器名": "hevc_nvenc",
-      "描述": "NVIDIA NVENC HEVC 硬件编码。",
+      "描述": "消费级：RTX Spark N1X | RTX50 | RTX40 | MX500（部分） | RTX30 | GTX16 | TITAN（Maxwell/Pascal/Volta/Turing） | RTX20 | GTX10 | GTX900（部分） | GTX750（GM206）\r\n工作站：RTX PRO Blackwell（工作站版） | RTX Ada | RTX A | NVIDIA T 系列（部分） | Quadro RTX | Quadro P | Quadro M（部分）\r\n数据中心：RTX PRO Blackwell（服务器版） | NVIDIA L 系列 | NVIDIA A 系列（部分） | Tesla T4 | Tesla V100 | Tesla P | Tesla M（部分）",
       "分类名称": "H.265/HEVC",
       "类型": "视频",
       "编码预设": {
@@ -2755,12 +2780,10 @@
           "p4",
           "p3",
           "p2",
-          "p1",
-          "lossless",
-          "losslesshp"
+          "p1"
         ],
         "默认值": "p7",
-        "值范围说明": "p7 最慢最好 ~ p1 最快；lossless/losslesshp 为无损模式",
+        "值范围说明": "p7 最慢最好 ~ p1 最快",
         "值说明": {}
       },
       "配置文件": {
@@ -2768,10 +2791,11 @@
         "值列表": [
           "main",
           "main10",
-          "rext"
+          "rext",
+          "mv"
         ],
         "默认值": "",
-        "值范围说明": "main/main10/rext",
+        "值范围说明": "main/main10/rext/mv",
         "值说明": {}
       },
       "场景优化": {
@@ -2889,7 +2913,7 @@
       "是否禁用": false,
       "可用性说明": "",
       "视觉体积均衡点": "RTX 50 参考：标准 cq 26；UHQ cq 28。",
-      "无损模式说明": "使用 -tune lossless 或 -preset lossless/losslesshp；也可用 -rc constqp -qp 0。",
+      "无损模式说明": "使用 -tune lossless；也可用 -rc constqp -qp 0，取决于硬件和驱动。",
       "支持二次编码": false,
       "特殊参数名列表": [
         "-preset",
@@ -2914,7 +2938,7 @@
     "hevc_qsv": {
       "名称": "hevc_qsv",
       "命令行编码器名": "hevc_qsv",
-      "描述": "Intel Quick Sync HEVC 硬件编码。",
+      "描述": "消费级：Arc G3 核显 | Core Series 3 核显 | Core Ultra 核显 | Arc B | 第 6–14 代 Core 核显 | Arc A | Iris Xe MAX\r\n工作站：Arc Pro B | Arc Pro A\r\n数据中心：Data Center GPU Flex\r\n嵌入式：Atom x7000E 核显 | Atom x6000E 核显 | Atom E3900 核显",
       "分类名称": "H.265/HEVC",
       "类型": "视频",
       "编码预设": {
@@ -2986,7 +3010,7 @@
         },
         {
           "参数名": "-look_ahead_depth",
-          "描述": "前瞻深度：0~100，越大延迟和显存占用越高"
+          "描述": "前瞻深度：0~100，AV1/HEVC 需启用 -extbrc，越大延迟和显存占用越高"
         },
         {
           "参数名": "-tier",
@@ -3014,18 +3038,19 @@
     "hevc_amf": {
       "名称": "hevc_amf",
       "命令行编码器名": "hevc_amf",
-      "描述": "AMD AMF HEVC 硬件编码。",
+      "描述": "消费级：Ryzen AI Max 300/400 核显 | RX 9000 | Radeon 800M | Radeon 700M | RX 7000 | Ryzen RDNA 2 核显 | RX 66xx–69xx | Radeon 600（部分） | RX 5000 | Radeon VII | Ryzen Vega 核显 | RX Vega | RX 500 | Radeon RX 400\r\n工作站：AI PRO R9000 | PRO W7000 | PRO W66xx–W68xx | PRO W5000 | PRO WX（部分）",
       "分类名称": "H.265/HEVC",
       "类型": "视频",
       "编码预设": {
         "参数名": "-quality",
         "值列表": [
+          "high_quality",
           "quality",
           "balanced",
           "speed"
         ],
         "默认值": "quality",
-        "值范围说明": "quality 最好 ~ speed 最快",
+        "值范围说明": "high_quality/quality/balanced/speed",
         "值说明": {}
       },
       "配置文件": {
@@ -3081,11 +3106,11 @@
       "特殊参数列表": [
         {
           "参数名": "-rc",
-          "描述": "码率模式：cqp=固定 QP，cbr/vbr=目标码率，qvbr/hqvbr=质量优先"
+          "描述": "码率模式：cqp=固定 QP，cbr/hqcbr=恒定码率，vbr_latency/vbr_peak=受限可变码率，qvbr/hqvbr=质量优先"
         },
         {
           "参数名": "-qvbr_quality_level",
-          "描述": "QVBR 质量（需 qvbr/hqvbr）：-1=自动，0~51，越低越清晰"
+          "描述": "QVBR 质量（配合 -rc qvbr）：-1=自动，0~51，越低越清晰"
         },
         {
           "参数名": "-qp_i",
@@ -3104,8 +3129,12 @@
           "描述": "高运动质量增强：auto=驱动决定，0/1"
         },
         {
+          "参数名": "-preanalysis",
+          "描述": "预分析：auto=驱动决定，0=关闭，1=开启，启用后可设置 -pa_* 参数"
+        },
+        {
           "参数名": "-pa_paq_mode",
-          "描述": "感知自适应量化：-1=自动，0=关闭，1=内容自适应"
+          "描述": "感知自适应量化：-1=自动，none=关闭，caq=内容自适应"
         },
         {
           "参数名": "-pa_taq_mode",
@@ -3117,7 +3146,7 @@
         },
         {
           "参数名": "-pa_lookahead_buffer_depth",
-          "描述": "前瞻缓冲：-1=自动，0~41，越大延迟和显存占用越高"
+          "描述": "前瞻缓冲帧数：-1=自动，实际可用范围取决于驱动，越大延迟和显存占用越高"
         },
         {
           "参数名": "-profile_tier",
@@ -3143,6 +3172,7 @@
         "-qp_p",
         "-vbaq",
         "-high_motion_quality_boost_enable",
+        "-preanalysis",
         "-pa_paq_mode",
         "-pa_taq_mode",
         "-pa_caq_strength",
@@ -3153,7 +3183,7 @@
     "hevc_d3d12va": {
       "名称": "hevc_d3d12va",
       "命令行编码器名": "hevc_d3d12va",
-      "描述": "D3D12VA HEVC 硬件编码。",
+      "描述": "消费级：Core Series 3 核显 | Core Ultra 核显 | RX 9000 | RTX50 | Arc B | Ryzen Vega/RDNA 核显 | 第 11–14 代 Core 核显 | RX 7000 | RTX40 | Intel Arc A | RX 66xx–69xx | Iris Xe MAX | RTX30 | 第 10 代 Core（Ice Lake）核显 | Radeon RX 5000 | GTX16 | RTX20 | GTX10\r\n工作站：RTX PRO Blackwell | RTX Ada | RTX A | Quadro RTX",
       "分类名称": "H.265/HEVC",
       "类型": "视频",
       "编码预设": {
@@ -3299,7 +3329,7 @@
     "hevc_vulkan": {
       "名称": "hevc_vulkan",
       "命令行编码器名": "hevc_vulkan",
-      "描述": "Vulkan HEVC 硬件编码。",
+      "描述": "消费级：RX 9000 | RTX50 | RX 7000 | RTX40 | RX 66xx–69xx | RTX30 | Radeon RX 5000 | GTX16 | RTX20 | GTX10\r\n工作站：RTX PRO Blackwell | RTX Ada | RTX A | NVIDIA T 系列（部分） | Quadro RTX | Quadro P",
       "分类名称": "H.265/HEVC",
       "类型": "视频",
       "编码预设": {
@@ -3361,11 +3391,11 @@
         },
         {
           "参数名": "-rc_mode",
-          "描述": "码率模式：CQP=固定 QP，CBR=固定码率，VBR=目标码率，可用值取决于驱动"
+          "描述": "码率模式：auto/driver/cqp/cbr/vbr，cqp=固定 QP，cbr=固定码率，vbr=可变码率"
         },
         {
           "参数名": "-qp",
-          "描述": "固定 QP（配合 CQP）：-1=自动，0~255，越低越清晰"
+          "描述": "固定 QP（配合 cqp）：-1=自动，0~255，越低越清晰"
         }
       ],
       "必要参数列表": [],
@@ -3860,7 +3890,7 @@
     "h264_nvenc": {
       "名称": "h264_nvenc",
       "命令行编码器名": "h264_nvenc",
-      "描述": "NVIDIA NVENC H.264 硬件编码。",
+      "描述": "消费级：RTX Spark N1X | RTX50 | RTX40 | MX500（部分） | RTX30 | GTX16 | TITAN | RTX20 | GTX10 | GTX900（部分） | GTX800M（Maxwell） | GTX700（Maxwell）\r\n工作站：RTX PRO Blackwell（工作站版） | RTX Ada | RTX A | NVIDIA T 系列（部分） | Quadro RTX | Quadro P | Quadro K/M（部分）\r\n数据中心：RTX PRO Blackwell（服务器版） | NVIDIA L 系列 | NVIDIA A 系列（部分） | Tesla T4 | Tesla V100 | Tesla P | Tesla M（部分）",
       "分类名称": "H.264/AVC",
       "类型": "视频",
       "编码预设": {
@@ -3872,12 +3902,10 @@
           "p4",
           "p3",
           "p2",
-          "p1",
-          "lossless",
-          "losslesshp"
+          "p1"
         ],
         "默认值": "p7",
-        "值范围说明": "p7 最慢最好 ~ p1 最快；lossless/losslesshp 为无损模式",
+        "值范围说明": "p7 最慢最好 ~ p1 最快",
         "值说明": {}
       },
       "配置文件": {
@@ -4004,7 +4032,7 @@
       "是否禁用": false,
       "可用性说明": "",
       "视觉体积均衡点": "",
-      "无损模式说明": "使用 -tune lossless 或 -preset lossless/losslesshp；也可用 -rc constqp -qp 0。",
+      "无损模式说明": "使用 -tune lossless；也可用 -rc constqp -qp 0，取决于硬件和驱动。",
       "支持二次编码": false,
       "特殊参数名列表": [
         "-preset",
@@ -4028,7 +4056,7 @@
     "h264_qsv": {
       "名称": "h264_qsv",
       "命令行编码器名": "h264_qsv",
-      "描述": "Intel Quick Sync H.264 硬件编码。",
+      "描述": "消费级：Arc G3 核显 | Core Series 3 核显 | Core Ultra 核显 | Arc B | 第 5–14 代 Core 核显 | Arc A | Iris Xe MAX\r\n工作站：Arc Pro B | Arc Pro A\r\n数据中心：Data Center GPU Flex\r\n嵌入式：Atom x7000E 核显 | Atom x6000E 核显 | Atom E3900 核显",
       "分类名称": "H.264/AVC",
       "类型": "视频",
       "编码预设": {
@@ -4090,7 +4118,7 @@
         },
         {
           "参数名": "-look_ahead_depth",
-          "描述": "前瞻深度：0~100，越大延迟和显存占用越高"
+          "描述": "前瞻深度：0~100，AV1/HEVC 需启用 -extbrc，越大延迟和显存占用越高"
         },
         {
           "参数名": "-look_ahead",
@@ -4118,18 +4146,19 @@
     "h264_amf": {
       "名称": "h264_amf",
       "命令行编码器名": "h264_amf",
-      "描述": "AMD AMF H.264 硬件编码。",
+      "描述": "消费级：Ryzen AI Max 300/400 核显 | RX 9000 | Radeon 800M | Radeon 700M | RX 7000 | Ryzen RDNA 2 核显 | RX 66xx–69xx | Radeon 600（部分） | RX 5000 | Radeon VII | Ryzen Vega 核显 | RX Vega | RX 500 | Radeon RX 400 | Radeon R7/R9 300（部分） | Radeon R7/R9 200（部分） | Radeon HD 7000（部分）\r\n工作站：AI PRO R9000 | PRO W7000 | PRO W66xx–W68xx | PRO W5000 | PRO WX（部分）",
       "分类名称": "H.264/AVC",
       "类型": "视频",
       "编码预设": {
         "参数名": "-quality",
         "值列表": [
+          "high_quality",
           "quality",
           "balanced",
           "speed"
         ],
         "默认值": "quality",
-        "值范围说明": "quality 最好 ~ speed 最快",
+        "值范围说明": "high_quality/quality/balanced/speed",
         "值说明": {}
       },
       "配置文件": {
@@ -4187,11 +4216,11 @@
       "特殊参数列表": [
         {
           "参数名": "-rc",
-          "描述": "码率模式：cqp=固定 QP，cbr/vbr=目标码率，qvbr/hqvbr=质量优先"
+          "描述": "码率模式：cqp=固定 QP，cbr/hqcbr=恒定码率，vbr_latency/vbr_peak=受限可变码率，qvbr/hqvbr=质量优先"
         },
         {
           "参数名": "-qvbr_quality_level",
-          "描述": "QVBR 质量（需 qvbr/hqvbr）：-1=自动，0~51，越低越清晰"
+          "描述": "QVBR 质量（配合 -rc qvbr）：-1=自动，0~51，越低越清晰"
         },
         {
           "参数名": "-qp_i",
@@ -4210,8 +4239,12 @@
           "描述": "高运动质量增强：auto=驱动决定，0/1"
         },
         {
+          "参数名": "-preanalysis",
+          "描述": "预分析：auto=驱动决定，0=关闭，1=开启，启用后可设置 -pa_* 参数"
+        },
+        {
           "参数名": "-pa_paq_mode",
-          "描述": "感知自适应量化：-1=自动，0=关闭，1=内容自适应"
+          "描述": "感知自适应量化：-1=自动，none=关闭，caq=内容自适应"
         },
         {
           "参数名": "-pa_taq_mode",
@@ -4223,7 +4256,7 @@
         },
         {
           "参数名": "-pa_lookahead_buffer_depth",
-          "描述": "前瞻缓冲：-1=自动，0~41，越大延迟和显存占用越高"
+          "描述": "前瞻缓冲帧数：-1=自动，实际可用范围取决于驱动，越大延迟和显存占用越高"
         },
         {
           "参数名": "-qp_b",
@@ -4249,6 +4282,7 @@
         "-qp_p",
         "-vbaq",
         "-high_motion_quality_boost_enable",
+        "-preanalysis",
         "-pa_paq_mode",
         "-pa_taq_mode",
         "-pa_caq_strength",
@@ -4259,7 +4293,7 @@
     "h264_d3d12va": {
       "名称": "h264_d3d12va",
       "命令行编码器名": "h264_d3d12va",
-      "描述": "D3D12VA H.264 硬件编码。",
+      "描述": "消费级：Core Series 3 核显 | Core Ultra 核显 | RX 9000 | RTX50 | Arc B | Ryzen Vega/RDNA 核显 | 第 11–14 代 Core 核显 | RX 7000 | RTX40 | Intel Arc A | RX 66xx–69xx | Iris Xe MAX | RTX30 | 第 10 代 Core（Ice Lake）核显 | Radeon RX 5000 | GTX16 | RTX20 | GTX10\r\n工作站：RTX PRO Blackwell | RTX Ada | RTX A | Quadro RTX",
       "分类名称": "H.264/AVC",
       "类型": "视频",
       "编码预设": {
@@ -4411,7 +4445,7 @@
     "h264_vulkan": {
       "名称": "h264_vulkan",
       "命令行编码器名": "h264_vulkan",
-      "描述": "Vulkan H.264 硬件编码。",
+      "描述": "消费级：RX 9000 | RTX50 | RX 7000 | RTX40 | RX 66xx–69xx | RTX30 | Radeon RX 5000 | GTX16 | RTX20 | GTX10\r\n工作站：RTX PRO Blackwell | RTX Ada | RTX A | NVIDIA T 系列（部分） | Quadro RTX | Quadro P",
       "分类名称": "H.264/AVC",
       "类型": "视频",
       "编码预设": {
@@ -4474,11 +4508,11 @@
         },
         {
           "参数名": "-rc_mode",
-          "描述": "码率模式：CQP=固定 QP，CBR=固定码率，VBR=目标码率，可用值取决于驱动"
+          "描述": "码率模式：auto/driver/cqp/cbr/vbr，cqp=固定 QP，cbr=固定码率，vbr=可变码率"
         },
         {
           "参数名": "-qp",
-          "描述": "固定 QP（配合 CQP）：-1=自动，0~255，越低越清晰"
+          "描述": "固定 QP（配合 cqp）：-1=自动，0~255，越低越清晰"
         }
       ],
       "必要参数列表": [],
@@ -4917,7 +4951,7 @@
     "vp9_qsv": {
       "名称": "vp9_qsv",
       "命令行编码器名": "vp9_qsv",
-      "描述": "Intel Quick Sync VP9 硬件编码。",
+      "描述": "消费级：Arc G3 核显 | Core Series 3 核显 | Core Ultra 100/200H/200U/200S/200HX/300 核显 | 第 11–14 代 Core 核显 | Arc A | Iris Xe MAX | 第 10 代 Core（Ice Lake）核显\r\n工作站：Arc Pro A\r\n数据中心：Data Center GPU Flex\r\n嵌入式：Atom x7000E 核显 | Atom x6000E 核显",
       "分类名称": "VP9 # VP8",
       "类型": "视频",
       "编码预设": {
@@ -4975,15 +5009,7 @@
       "特殊参数列表": [
         {
           "参数名": "-global_quality",
-          "描述": "ICQ/LA_ICQ 质量：常用 1~51，越低越清晰"
-        },
-        {
-          "参数名": "-extbrc",
-          "描述": "扩展码率控制：-1=自动，0=关闭，1=开启"
-        },
-        {
-          "参数名": "-look_ahead_depth",
-          "描述": "前瞻深度：0~100，越大延迟和显存占用越高"
+          "描述": "ICQ 质量：常用 1~51，越低越清晰"
         }
       ],
       "必要参数列表": [],
@@ -4998,9 +5024,7 @@
         "-preset",
         "-profile:v",
         "-pix_fmt",
-        "-global_quality",
-        "-extbrc",
-        "-look_ahead_depth"
+        "-global_quality"
       ]
     },
     "libvpx": {
@@ -5155,18 +5179,37 @@
           "yuva444p16le",
           "yuva422p16le",
           "yuva420p16le",
+          "yuva444p12le",
+          "yuva422p12le",
+          "yuva444p10le",
+          "yuva422p10le",
+          "yuva420p10le",
+          "yuva444p9le",
+          "yuva422p9le",
+          "yuva420p9le",
           "gray16le",
           "gray",
           "gbrp9le",
           "gbrp10le",
           "gbrp12le",
           "gbrp14le",
-          "gbrp16le",
-          "rgb48le",
-          "rgba64le",
+          "gbrap14le",
+          "gbrap10le",
+          "gbrap12le",
+          "ya8",
           "gray10le",
           "gray12le",
-          "gray14le"
+          "gray14le",
+          "gbrp16le",
+          "rgb48le",
+          "gbrap16le",
+          "rgba64le",
+          "gray9le",
+          "yuv420p14le",
+          "yuv422p14le",
+          "yuv444p14le",
+          "yuv440p10le",
+          "yuv440p12le"
         ],
         "默认值": "",
         "值范围说明": "可用的常见像素格式",
@@ -5915,6 +5958,137 @@
       "特殊参数名列表": [
         "-pix_fmt",
         "-strict"
+      ]
+    },
+    "dnxhd": {
+      "名称": "dnxhd",
+      "命令行编码器名": "dnxhd",
+      "描述": "Avid DNxHD/DNxHR 帧内编码。DNxHD 的分辨率、帧率和码率必须匹配；DNxHR 由所选档位决定。",
+      "分类名称": "DNxHD/DNxHR",
+      "类型": "视频",
+      "编码预设": {
+        "参数名": "",
+        "值列表": [],
+        "默认值": "",
+        "值范围说明": "",
+        "值说明": {}
+      },
+      "配置文件": {
+        "参数名": "-profile:v",
+        "值列表": [
+          "dnxhd",
+          "dnxhr_lb",
+          "dnxhr_sq",
+          "dnxhr_hq",
+          "dnxhr_hqx",
+          "dnxhr_444"
+        ],
+        "默认值": "dnxhr_sq",
+        "值范围说明": "dnxhd/dnxhr_lb/dnxhr_sq/dnxhr_hq/dnxhr_hqx/dnxhr_444",
+        "值说明": {}
+      },
+      "场景优化": {
+        "参数名": "",
+        "值列表": [],
+        "默认值": "",
+        "值范围说明": "",
+        "值说明": {}
+      },
+      "像素格式": {
+        "参数名": "-pix_fmt",
+        "值列表": [
+          "yuv422p",
+          "yuv422p10le",
+          "yuv444p10le",
+          "gbrp10le"
+        ],
+        "默认值": "",
+        "值范围说明": "可用的常见像素格式",
+        "值说明": {}
+      },
+      "图片质量": {
+        "参数名": "",
+        "默认值": "",
+        "值范围说明": ""
+      },
+      "特殊参数列表": [],
+      "必要参数列表": [],
+      "默认附加参数列表": [],
+      "是否复制流": false,
+      "是否禁用": false,
+      "可用性说明": "",
+      "视觉体积均衡点": "",
+      "无损模式说明": "不支持明确的无损模式。",
+      "支持二次编码": false,
+      "特殊参数名列表": [
+        "-profile:v",
+        "-pix_fmt"
+      ]
+    },
+    "mpeg2video": {
+      "名称": "mpeg2video",
+      "命令行编码器名": "mpeg2video",
+      "描述": "MPEG-2 视频，适用于 DVD 和传统广播工作流。",
+      "分类名称": "老旧编码",
+      "类型": "视频",
+      "编码预设": {
+        "参数名": "",
+        "值列表": [],
+        "默认值": "",
+        "值范围说明": "",
+        "值说明": {}
+      },
+      "配置文件": {
+        "参数名": "",
+        "值列表": [],
+        "默认值": "",
+        "值范围说明": "",
+        "值说明": {}
+      },
+      "场景优化": {
+        "参数名": "",
+        "值列表": [],
+        "默认值": "",
+        "值范围说明": "",
+        "值说明": {}
+      },
+      "像素格式": {
+        "参数名": "-pix_fmt",
+        "值列表": [
+          "yuv420p",
+          "yuv422p"
+        ],
+        "默认值": "",
+        "值范围说明": "可用的常见像素格式",
+        "值说明": {}
+      },
+      "图片质量": {
+        "参数名": "",
+        "默认值": "",
+        "值范围说明": ""
+      },
+      "特殊参数列表": [
+        {
+          "参数名": "-q:v",
+          "描述": "固定量化：越低越清晰，也可用 -b:v 设置目标码率"
+        },
+        {
+          "参数名": "-alternate_scan",
+          "描述": "隔行素材可启用交替扫描，0/1"
+        }
+      ],
+      "必要参数列表": [],
+      "默认附加参数列表": [],
+      "是否复制流": false,
+      "是否禁用": false,
+      "可用性说明": "",
+      "视觉体积均衡点": "",
+      "无损模式说明": "不支持明确的无损模式。",
+      "支持二次编码": false,
+      "特殊参数名列表": [
+        "-pix_fmt",
+        "-q:v",
+        "-alternate_scan"
       ]
     },
     "mpeg4": {
@@ -7108,7 +7282,7 @@
     "libsvtjpegxs": {
       "名称": "libsvtjpegxs",
       "命令行编码器名": "libsvtjpegxs",
-      "描述": "SVT JPEG XS",
+      "描述": "SVT JPEG XS 帧内编码，使用 -b:v 设置目标码率。",
       "分类名称": "SVT JPEG XS",
       "类型": "图片",
       "编码预设": {
@@ -7133,10 +7307,23 @@
         "值说明": {}
       },
       "像素格式": {
-        "参数名": "",
-        "值列表": [],
+        "参数名": "-pix_fmt",
+        "值列表": [
+          "yuv420p",
+          "yuv422p",
+          "yuv444p",
+          "yuv420p10le",
+          "yuv422p10le",
+          "yuv444p10le",
+          "yuv420p12le",
+          "yuv422p12le",
+          "yuv444p12le",
+          "yuv420p14le",
+          "yuv422p14le",
+          "yuv444p14le"
+        ],
         "默认值": "",
-        "值范围说明": "",
+        "值范围说明": "可用的常见像素格式",
         "值说明": {}
       },
       "图片质量": {
@@ -7144,7 +7331,24 @@
         "默认值": "",
         "值范围说明": ""
       },
-      "特殊参数列表": [],
+      "特殊参数列表": [
+        {
+          "参数名": "-b:v",
+          "描述": "目标码率"
+        },
+        {
+          "参数名": "-decomp_v",
+          "描述": "垂直分解级别：-1=自动，0~2"
+        },
+        {
+          "参数名": "-decomp_h",
+          "描述": "水平分解级别：-1=自动，0~5"
+        },
+        {
+          "参数名": "-quantization",
+          "描述": "量化方式：-1=自动，deadzone/uniform"
+        }
+      ],
       "必要参数列表": [],
       "默认附加参数列表": [],
       "是否复制流": false,
@@ -7153,7 +7357,13 @@
       "视觉体积均衡点": "",
       "无损模式说明": "",
       "支持二次编码": false,
-      "特殊参数名列表": []
+      "特殊参数名列表": [
+        "-pix_fmt",
+        "-b:v",
+        "-decomp_v",
+        "-decomp_h",
+        "-quantization"
+      ]
     },
     "hdr": {
       "名称": "hdr",
@@ -7418,6 +7628,61 @@
         "-compression",
         "-format"
       ]
+    },
+    "qoi": {
+      "名称": "qoi",
+      "命令行编码器名": "qoi",
+      "描述": "QOI 无损静图。",
+      "分类名称": "QOI",
+      "类型": "图片",
+      "编码预设": {
+        "参数名": "",
+        "值列表": [],
+        "默认值": "",
+        "值范围说明": "",
+        "值说明": {}
+      },
+      "配置文件": {
+        "参数名": "",
+        "值列表": [],
+        "默认值": "",
+        "值范围说明": "",
+        "值说明": {}
+      },
+      "场景优化": {
+        "参数名": "",
+        "值列表": [],
+        "默认值": "",
+        "值范围说明": "",
+        "值说明": {}
+      },
+      "像素格式": {
+        "参数名": "-pix_fmt",
+        "值列表": [
+          "rgba",
+          "rgb24"
+        ],
+        "默认值": "",
+        "值范围说明": "可用的常见像素格式",
+        "值说明": {}
+      },
+      "图片质量": {
+        "参数名": "",
+        "默认值": "",
+        "值范围说明": ""
+      },
+      "特殊参数列表": [],
+      "必要参数列表": [],
+      "默认附加参数列表": [],
+      "是否复制流": false,
+      "是否禁用": false,
+      "可用性说明": "",
+      "视觉体积均衡点": "",
+      "无损模式说明": "",
+      "支持二次编码": false,
+      "特殊参数名列表": [
+        "-pix_fmt"
+      ]
     }
   },
   "audio": [
@@ -7453,7 +7718,7 @@
       "私有ID": "aac.native",
       "显示名称": "AAC",
       "命令行编码器名": "aac",
-      "描述": "FFmpeg 原生 AAC；如果正在使用自编译版本或未来新版本，可能默认就是 NMR 算法。",
+      "描述": "FFmpeg 原生 AAC；包含 NMR 的新版构建默认使用 NMR，可用 -aac_coder 切换算法。",
       "质量参数列表": [
         {
           "参数名": "-q:a",
@@ -7482,6 +7747,12 @@
           "默认值": ""
         },
         {
+          "参数名": "-aac_rc",
+          "值范围说明": "cbr/abr",
+          "说明": "仅用于 NMR 的目标码率模式：cbr=恒定码率（默认），abr=平均码率；配合 -b:a",
+          "默认值": ""
+        },
+        {
           "参数名": "-aac_ms",
           "值范围说明": "auto/0/1",
           "说明": "M/S 立体声：auto=自动，0=关闭，1=强制",
@@ -7489,8 +7760,8 @@
         },
         {
           "参数名": "-aac_is",
-          "值范围说明": "auto/0/1",
-          "说明": "强度立体声：auto=自动",
+          "值范围说明": "0/1",
+          "说明": "强度立体声，默认 1",
           "默认值": ""
         },
         {
@@ -7523,13 +7794,13 @@
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "FFmpeg 原生 AAC；如果正在使用自编译版本或未来新版本，可能默认就是 NMR 算法。\r\n\r\n命令：-c:a aac\r\n\r\n质量/码率：\r\n  -q:a 可变质量：0.1~2.0 常用；越高越清晰、体积越大\r\n  -b:a 目标码率：如 128k/192k/320k\r\n\r\n进阶参数：\r\n  -aac_coder nmr/twoloop/fast（编码算法：nmr=默认，twoloop=旧版质量优先，fast=旧版速度优先）\r\n  -aac_nmr_speed 0~4（NMR 搜索速度：0=最慢且质量最高，4=最快）\r\n  -aac_ms auto/0/1；0=关闭，1=开启（M/S 立体声：auto=自动，0=关闭，1=强制）\r\n  -aac_is auto/0/1；0=关闭，1=开启（强度立体声：auto=自动）\r\n  -aac_pns 0/1；0=关闭，1=开启（感知噪声替代，低码率时可能有益）\r\n  -aac_tns 0/1；0=关闭，1=开启（时域噪声整形）\r\n  -aac_pce 0/1；0=关闭，1=开启（写入 PCE 声道配置）\r\n  -aac_allow_71wide 0/1；0=关闭，1=开启（允许 7.1(wide) 声道布局不使用 PCE）\r\n\r\n支持：输入：fltp；采样率：7.35~96 kHz 的标准 AAC 档位。\r\n\r\nID：aac.native"
+      "下拉提示文本": "FFmpeg 原生 AAC；包含 NMR 的新版构建默认使用 NMR，可用 -aac_coder 切换算法。\r\n\r\n命令：-c:a aac\r\n\r\n质量/码率：\r\n  -q:a 可变质量：0.1~2.0 常用；越高越清晰、体积越大\r\n  -b:a 目标码率：如 128k/192k/320k\r\n\r\n进阶参数：\r\n  -aac_coder nmr/twoloop/fast（编码算法：nmr=默认，twoloop=旧版质量优先，fast=旧版速度优先）\r\n  -aac_nmr_speed 0~4（NMR 搜索速度：0=最慢且质量最高，4=最快）\r\n  -aac_rc cbr/abr（仅用于 NMR 的目标码率模式：cbr=恒定码率（默认），abr=平均码率；配合 -b:a）\r\n  -aac_ms auto/0/1；0=关闭，1=开启（M/S 立体声：auto=自动，0=关闭，1=强制）\r\n  -aac_is 0/1；0=关闭，1=开启（强度立体声，默认 1）\r\n  -aac_pns 0/1；0=关闭，1=开启（感知噪声替代，低码率时可能有益）\r\n  -aac_tns 0/1；0=关闭，1=开启（时域噪声整形）\r\n  -aac_pce 0/1；0=关闭，1=开启（写入 PCE 声道配置）\r\n  -aac_allow_71wide 0/1；0=关闭，1=开启（允许 7.1(wide) 声道布局不使用 PCE）\r\n\r\n支持：输入：fltp；采样率：7.35~96 kHz 的标准 AAC 档位。\r\n\r\nID：aac.native"
     },
     {
       "私有ID": "aac.nmr",
       "显示名称": "NMR AAC",
       "命令行编码器名": "aac",
-      "描述": "原生 AAC 的 NMR 模式，不是独立编码器，要使用此算法需要更新到 FFmpeg 9.0。",
+      "描述": "FFmpeg 原生 AAC，显式选择 NMR 模式；需要支持 -aac_coder nmr 的 FFmpeg。",
       "质量参数列表": [
         {
           "参数名": "-q:a",
@@ -7552,6 +7823,12 @@
           "默认值": ""
         },
         {
+          "参数名": "-aac_rc",
+          "值范围说明": "cbr/abr",
+          "说明": "仅用于 NMR 的目标码率模式：cbr=恒定码率（默认），abr=平均码率；配合 -b:a",
+          "默认值": ""
+        },
+        {
           "参数名": "-aac_ms",
           "值范围说明": "auto/0/1",
           "说明": "M/S 立体声：auto=自动，0=关闭，1=强制",
@@ -7559,8 +7836,8 @@
         },
         {
           "参数名": "-aac_is",
-          "值范围说明": "auto/0/1",
-          "说明": "强度立体声：auto=自动",
+          "值范围说明": "0/1",
+          "说明": "强度立体声，默认 1",
           "默认值": ""
         },
         {
@@ -7600,7 +7877,7 @@
       "旧版命令文本": "nmraac|aac -aac_coder nmr|aac -aac_coder:a nmr",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "原生 AAC 的 NMR 模式，不是独立编码器，要使用此算法需要更新到 FFmpeg 9.0。\r\n\r\n命令：-c:a aac\r\n\r\n默认附加：-aac_coder nmr\r\n\r\n质量/码率：\r\n  -q:a 可变质量：0.1~2.0 常用；越高越清晰、体积越大\r\n  -b:a 目标码率：如 96k/128k/192k/320k\r\n\r\n进阶参数：\r\n  -aac_nmr_speed 0~4（NMR 搜索速度：0=最慢且质量最高，4=最快）\r\n  -aac_ms auto/0/1；0=关闭，1=开启（M/S 立体声：auto=自动，0=关闭，1=强制）\r\n  -aac_is auto/0/1；0=关闭，1=开启（强度立体声：auto=自动）\r\n  -aac_pns 0/1；0=关闭，1=开启（感知噪声替代，低码率时可能有益）\r\n  -aac_tns 0/1；0=关闭，1=开启（时域噪声整形）\r\n  -aac_pce 0/1；0=关闭，1=开启（写入 PCE 声道配置）\r\n  -aac_allow_71wide 0/1；0=关闭，1=开启（允许 7.1(wide) 声道布局不使用 PCE）\r\n\r\n支持：输入：fltp；采样率：7.35~96 kHz 的标准 AAC 档位。\r\n\r\nID：aac.nmr"
+      "下拉提示文本": "FFmpeg 原生 AAC，显式选择 NMR 模式；需要支持 -aac_coder nmr 的 FFmpeg。\r\n\r\n命令：-c:a aac\r\n\r\n默认附加：-aac_coder nmr\r\n\r\n质量/码率：\r\n  -q:a 可变质量：0.1~2.0 常用；越高越清晰、体积越大\r\n  -b:a 目标码率：如 96k/128k/192k/320k\r\n\r\n进阶参数：\r\n  -aac_nmr_speed 0~4（NMR 搜索速度：0=最慢且质量最高，4=最快）\r\n  -aac_rc cbr/abr（仅用于 NMR 的目标码率模式：cbr=恒定码率（默认），abr=平均码率；配合 -b:a）\r\n  -aac_ms auto/0/1；0=关闭，1=开启（M/S 立体声：auto=自动，0=关闭，1=强制）\r\n  -aac_is 0/1；0=关闭，1=开启（强度立体声，默认 1）\r\n  -aac_pns 0/1；0=关闭，1=开启（感知噪声替代，低码率时可能有益）\r\n  -aac_tns 0/1；0=关闭，1=开启（时域噪声整形）\r\n  -aac_pce 0/1；0=关闭，1=开启（写入 PCE 声道配置）\r\n  -aac_allow_71wide 0/1；0=关闭，1=开启（允许 7.1(wide) 声道布局不使用 PCE）\r\n\r\n支持：输入：fltp；采样率：7.35~96 kHz 的标准 AAC 档位。\r\n\r\nID：aac.nmr"
     },
     {
       "私有ID": "aac.fdk",
@@ -7648,11 +7925,11 @@
         }
       ],
       "默认附加参数列表": [],
-      "支持说明": "输入：s16；采样率：8~96 kHz；声道：mono 至 7.1 等布局。",
+      "支持说明": "输入：s16；采样率：8~96 kHz；声道布局包括 mono、stereo、5.1、7.1、7.1(wide) 和 5.1.2(back)。",
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "Fraunhofer FDK AAC；需要含 libfdk_aac 的 FFmpeg。\r\n\r\n命令：-c:a libfdk_aac\r\n\r\n质量/码率：\r\n  -vbr 质量模式：0=关闭；1~5，越高越清晰、体积越大\r\n  -b:a 目标码率：如 64k/96k/128k/192k\r\n\r\n进阶参数：\r\n  -afterburner 0/1；0=关闭，1=开启（质量后处理，默认 1）\r\n  -signaling default/implicit/explicit_sbr/explicit_hierarchical（SBR/PS 信令：default=自动，implicit=兼容，explicit_sbr=显式 SBR，explicit_hierarchical=分层）\r\n  -latm 0/1；0=关闭，1=开启（输出 LATM/LOAS）\r\n  -frame_length -1/1024（AAC 帧长：-1=自动）\r\n\r\n支持：输入：s16；采样率：8~96 kHz；声道：mono 至 7.1 等布局。\r\n\r\nID：aac.fdk"
+      "下拉提示文本": "Fraunhofer FDK AAC；需要含 libfdk_aac 的 FFmpeg。\r\n\r\n命令：-c:a libfdk_aac\r\n\r\n质量/码率：\r\n  -vbr 质量模式：0=关闭；1~5，越高越清晰、体积越大\r\n  -b:a 目标码率：如 64k/96k/128k/192k\r\n\r\n进阶参数：\r\n  -afterburner 0/1；0=关闭，1=开启（质量后处理，默认 1）\r\n  -signaling default/implicit/explicit_sbr/explicit_hierarchical（SBR/PS 信令：default=自动，implicit=兼容，explicit_sbr=显式 SBR，explicit_hierarchical=分层）\r\n  -latm 0/1；0=关闭，1=开启（输出 LATM/LOAS）\r\n  -frame_length -1/1024（AAC 帧长：-1=自动）\r\n\r\n支持：输入：s16；采样率：8~96 kHz；声道布局包括 mono、stereo、5.1、7.1、7.1(wide) 和 5.1.2(back)。\r\n\r\nID：aac.fdk"
     },
     {
       "私有ID": "aac.fdk.xhe",
@@ -7677,7 +7954,7 @@
         {
           "参数名": "-live_loudness_level",
           "值范围说明": "-31~-10 LUFS",
-          "说明": "实时编码目标响度，默认 -24 LUFS",
+          "说明": "实时编码目标响度；未设置时实时编码使用 -24 LUFS",
           "默认值": ""
         },
         {
@@ -7698,7 +7975,7 @@
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "Fraunhofer FDK xHE-AAC；需要含 libfdk_xhe_aac 的 FFmpeg。\r\n\r\n命令：-c:a libfdk_xhe_aac\r\n\r\n质量/码率：\r\n  -vbr VBR 模式：-1=默认；0~6\r\n  -b:a 目标码率：如 32k/64k/96k/128k\r\n\r\n进阶参数：\r\n  -live_loudness_level -31~-10 LUFS（实时编码目标响度，默认 -24 LUFS）\r\n  -rap_interval 时长，如 1s/2s（随机访问点间隔，默认 -0.000001 秒）\r\n  -stream_id -1/0~65535（同一自适应集内的流唯一 ID，默认 -1）\r\n\r\n支持：输入：flt；采样率：44.1/48 kHz；声道：mono/stereo。\r\n\r\nID：aac.fdk.xhe"
+      "下拉提示文本": "Fraunhofer FDK xHE-AAC；需要含 libfdk_xhe_aac 的 FFmpeg。\r\n\r\n命令：-c:a libfdk_xhe_aac\r\n\r\n质量/码率：\r\n  -vbr VBR 模式：-1=默认；0~6\r\n  -b:a 目标码率：如 32k/64k/96k/128k\r\n\r\n进阶参数：\r\n  -live_loudness_level -31~-10 LUFS（实时编码目标响度；未设置时实时编码使用 -24 LUFS）\r\n  -rap_interval 时长，如 1s/2s（随机访问点间隔，默认 -0.000001 秒）\r\n  -stream_id -1/0~65535（同一自适应集内的流唯一 ID，默认 -1）\r\n\r\n支持：输入：flt；采样率：44.1/48 kHz；声道：mono/stereo。\r\n\r\nID：aac.fdk.xhe"
     },
     {
       "私有ID": "aac.fdk.he",
@@ -7814,7 +8091,7 @@
       "质量参数列表": [
         {
           "参数名": "-q:a",
-          "值范围说明": "可变质量：配合 -aac_at_mode auto/vbr；范围由 AudioToolbox 决定",
+          "值范围说明": "可变质量：配合 -aac_at_mode auto/vbr；0=最高，14=最低",
           "说明": "",
           "默认值": ""
         },
@@ -7829,7 +8106,7 @@
         {
           "参数名": "-aac_at_mode",
           "值范围说明": "auto/cbr/abr/cvbr/vbr",
-          "说明": "码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a",
+          "说明": "码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR",
           "默认值": ""
         },
         {
@@ -7840,11 +8117,11 @@
         }
       ],
       "默认附加参数列表": [],
-      "支持说明": "输入：s16/u8；声道：mono 至 7.1 等布局。",
+      "支持说明": "输入：s16/u8；声道布局包括 mono、stereo、5.1(side) 和 7.1(wide)。",
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "Apple AudioToolbox AAC 编码器。\r\n\r\n命令：-c:a aac_at\r\n\r\n质量/码率：\r\n  -q:a 可变质量：配合 -aac_at_mode auto/vbr；范围由 AudioToolbox 决定\r\n  -b:a 目标码率：如 128k/192k/256k\r\n\r\n进阶参数：\r\n  -aac_at_mode auto/cbr/abr/cvbr/vbr（码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a）\r\n  -aac_at_quality 0~2（质量/速度级别；0=默认）\r\n\r\n支持：输入：s16/u8；声道：mono 至 7.1 等布局。\r\n\r\nID：aac.audiotoolbox"
+      "下拉提示文本": "Apple AudioToolbox AAC 编码器。\r\n\r\n命令：-c:a aac_at\r\n\r\n质量/码率：\r\n  -q:a 可变质量：配合 -aac_at_mode auto/vbr；0=最高，14=最低\r\n  -b:a 目标码率：如 128k/192k/256k\r\n\r\n进阶参数：\r\n  -aac_at_mode auto/cbr/abr/cvbr/vbr（码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR）\r\n  -aac_at_quality 0~2（质量/速度级别；0=默认）\r\n\r\n支持：输入：s16/u8；声道布局包括 mono、stereo、5.1(side) 和 7.1(wide)。\r\n\r\nID：aac.audiotoolbox"
     },
     {
       "私有ID": "aac.mediafoundation",
@@ -8059,11 +8336,11 @@
         }
       ],
       "默认附加参数列表": [],
-      "支持说明": "输入：s16p/s32p；声道：mono 至 7.1。",
+      "支持说明": "输入：s16p/s32p；声道布局包括 mono、stereo、5.1、6.1(back) 和 7.1(wide)。",
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "Apple 无损音频，适合苹果设备。\r\n\r\n命令：-c:a alac\r\n\r\n进阶参数：\r\n  -min_prediction_order 1~30（最小预测阶数；越高搜索越充分）\r\n  -max_prediction_order 1~30（最大预测阶数；越高搜索越充分）\r\n\r\n支持：输入：s16p/s32p；声道：mono 至 7.1。\r\n\r\nID：alac.native"
+      "下拉提示文本": "Apple 无损音频，适合苹果设备。\r\n\r\n命令：-c:a alac\r\n\r\n进阶参数：\r\n  -min_prediction_order 1~30（最小预测阶数；越高搜索越充分）\r\n  -max_prediction_order 1~30（最大预测阶数；越高搜索越充分）\r\n\r\n支持：输入：s16p/s32p；声道布局包括 mono、stereo、5.1、6.1(back) 和 7.1(wide)。\r\n\r\nID：alac.native"
     },
     {
       "私有ID": "alac.audiotoolbox",
@@ -8075,7 +8352,7 @@
         {
           "参数名": "-aac_at_mode",
           "值范围说明": "auto/cbr/abr/cvbr/vbr",
-          "说明": "码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a",
+          "说明": "码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR",
           "默认值": ""
         },
         {
@@ -8090,7 +8367,7 @@
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "Apple AudioToolbox ALAC 无损编码器。\r\n\r\n命令：-c:a alac_at\r\n\r\n进阶参数：\r\n  -aac_at_mode auto/cbr/abr/cvbr/vbr（码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a）\r\n  -aac_at_quality 0~2（质量/速度级别；0=默认）\r\n\r\n支持：输入：s16/u8。\r\n\r\nID：alac.audiotoolbox"
+      "下拉提示文本": "Apple AudioToolbox ALAC 无损编码器。\r\n\r\n命令：-c:a alac_at\r\n\r\n进阶参数：\r\n  -aac_at_mode auto/cbr/abr/cvbr/vbr（码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR）\r\n  -aac_at_quality 0~2（质量/速度级别；0=默认）\r\n\r\n支持：输入：s16/u8。\r\n\r\nID：alac.audiotoolbox"
     },
     {
       "私有ID": "pcm.s16le",
@@ -8149,6 +8426,34 @@
       "下拉提示文本": "未压缩 64-bit PCM，体积很大，仅适合特殊流程。\r\n\r\n命令：-c:a pcm_s64le\r\n\r\n支持：输入：s64。\r\n\r\nID：pcm.s64le"
     },
     {
+      "私有ID": "pcm.f32le",
+      "显示名称": "WAV 32bit Float",
+      "命令行编码器名": "pcm_f32le",
+      "描述": "未压缩 32 位浮点 PCM WAV，常用于音频处理中间文件。",
+      "质量参数列表": [],
+      "特殊参数列表": [],
+      "默认附加参数列表": [],
+      "支持说明": "输入：flt。",
+      "旧版命令文本": "",
+      "是否复制流": false,
+      "是否禁用": false,
+      "下拉提示文本": "未压缩 32 位浮点 PCM WAV，常用于音频处理中间文件。\r\n\r\n命令：-c:a pcm_f32le\r\n\r\n支持：输入：flt。\r\n\r\nID：pcm.f32le"
+    },
+    {
+      "私有ID": "pcm.f64le",
+      "显示名称": "WAV 64bit Float",
+      "命令行编码器名": "pcm_f64le",
+      "描述": "未压缩 64 位浮点 PCM WAV。",
+      "质量参数列表": [],
+      "特殊参数列表": [],
+      "默认附加参数列表": [],
+      "支持说明": "输入：dbl。",
+      "旧版命令文本": "",
+      "是否复制流": false,
+      "是否禁用": false,
+      "下拉提示文本": "未压缩 64 位浮点 PCM WAV。\r\n\r\n命令：-c:a pcm_f64le\r\n\r\n支持：输入：dbl。\r\n\r\nID：pcm.f64le"
+    },
+    {
       "私有ID": "pcm.alaw.audiotoolbox",
       "显示名称": "AudioToolbox PCM A-law",
       "命令行编码器名": "pcm_alaw_at",
@@ -8158,7 +8463,7 @@
         {
           "参数名": "-aac_at_mode",
           "值范围说明": "auto/cbr/abr/cvbr/vbr",
-          "说明": "码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a",
+          "说明": "码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR",
           "默认值": ""
         },
         {
@@ -8173,7 +8478,7 @@
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "AudioToolbox G.711 A-law，固定 8-bit 对数量化 PCM。\r\n\r\n命令：-c:a pcm_alaw_at\r\n\r\n进阶参数：\r\n  -aac_at_mode auto/cbr/abr/cvbr/vbr（码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a）\r\n  -aac_at_quality 0~2（质量/速度级别；0=默认）\r\n\r\n支持：输入：s16/u8。\r\n\r\nID：pcm.alaw.audiotoolbox"
+      "下拉提示文本": "AudioToolbox G.711 A-law，固定 8-bit 对数量化 PCM。\r\n\r\n命令：-c:a pcm_alaw_at\r\n\r\n进阶参数：\r\n  -aac_at_mode auto/cbr/abr/cvbr/vbr（码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR）\r\n  -aac_at_quality 0~2（质量/速度级别；0=默认）\r\n\r\n支持：输入：s16/u8。\r\n\r\nID：pcm.alaw.audiotoolbox"
     },
     {
       "私有ID": "pcm.mulaw.audiotoolbox",
@@ -8185,7 +8490,7 @@
         {
           "参数名": "-aac_at_mode",
           "值范围说明": "auto/cbr/abr/cvbr/vbr",
-          "说明": "码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a",
+          "说明": "码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR",
           "默认值": ""
         },
         {
@@ -8200,7 +8505,7 @@
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "AudioToolbox G.711 mu-law，固定 8-bit 对数量化 PCM。\r\n\r\n命令：-c:a pcm_mulaw_at\r\n\r\n进阶参数：\r\n  -aac_at_mode auto/cbr/abr/cvbr/vbr（码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a）\r\n  -aac_at_quality 0~2（质量/速度级别；0=默认）\r\n\r\n支持：输入：s16/u8。\r\n\r\nID：pcm.mulaw.audiotoolbox"
+      "下拉提示文本": "AudioToolbox G.711 mu-law，固定 8-bit 对数量化 PCM。\r\n\r\n命令：-c:a pcm_mulaw_at\r\n\r\n进阶参数：\r\n  -aac_at_mode auto/cbr/abr/cvbr/vbr（码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR）\r\n  -aac_at_quality 0~2（质量/速度级别；0=默认）\r\n\r\n支持：输入：s16/u8。\r\n\r\nID：pcm.mulaw.audiotoolbox"
     },
     {
       "私有ID": "ac3.native",
@@ -8343,11 +8648,11 @@
         }
       ],
       "默认附加参数列表": [],
-      "支持说明": "输入：s32；采样率：8~48 kHz；声道：mono、stereo、quad、5.0、5.1。",
+      "支持说明": "输入：s32；采样率：8~48 kHz；声道：mono、stereo、quad(side)、5.0(side)、5.1(side)。",
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "DTS 编码器；实验性实现，必要时加 -strict -2。\r\n\r\n命令：-c:a dca\r\n\r\n质量/码率：\r\n  -b:a 固定码率：常用 768k~1536k\r\n\r\n进阶参数：\r\n  -dca_adpcm 0/1；0=关闭，1=开启（ADPCM 模式，仅特殊兼容场景使用）\r\n  -strict -2（允许实验性编码器）\r\n\r\n支持：输入：s32；采样率：8~48 kHz；声道：mono、stereo、quad、5.0、5.1。\r\n\r\nID：dts.dca"
+      "下拉提示文本": "DTS 编码器；实验性实现，必要时加 -strict -2。\r\n\r\n命令：-c:a dca\r\n\r\n质量/码率：\r\n  -b:a 固定码率：常用 768k~1536k\r\n\r\n进阶参数：\r\n  -dca_adpcm 0/1；0=关闭，1=开启（ADPCM 模式，仅特殊兼容场景使用）\r\n  -strict -2（允许实验性编码器）\r\n\r\n支持：输入：s32；采样率：8~48 kHz；声道：mono、stereo、quad(side)、5.0(side)、5.1(side)。\r\n\r\nID：dts.dca"
     },
     {
       "私有ID": "truehd.native",
@@ -8370,8 +8675,8 @@
         },
         {
           "参数名": "-prediction_order",
-          "值范围说明": "0~4",
-          "说明": "预测阶数；越高搜索越充分",
+          "值范围说明": "estimation/search",
+          "说明": "预测阶数选择方法，默认 estimation",
           "默认值": ""
         },
         {
@@ -8386,7 +8691,105 @@
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "Dolby TrueHD 无损编码器；实验性实现，必要时加 -strict -2。\r\n\r\n命令：-c:a truehd\r\n\r\n进阶参数：\r\n  -max_interval 8~128（新 header 最大间隔帧数；越大 header 越少）\r\n  -lpc_type levinson/cholesky（LPC 算法；cholesky 搜索更充分）\r\n  -prediction_order 0~4（预测阶数；越高搜索越充分）\r\n  -strict -2（允许实验性编码器）\r\n\r\n支持：输入：s16p/s32p；采样率：44.1~192 kHz；声道：mono 至 5.1。\r\n\r\nID：truehd.native"
+      "下拉提示文本": "Dolby TrueHD 无损编码器；实验性实现，必要时加 -strict -2。\r\n\r\n命令：-c:a truehd\r\n\r\n进阶参数：\r\n  -max_interval 8~128（新 header 最大间隔帧数；越大 header 越少）\r\n  -lpc_type levinson/cholesky（LPC 算法；cholesky 搜索更充分）\r\n  -prediction_order estimation/search（预测阶数选择方法，默认 estimation）\r\n  -strict -2（允许实验性编码器）\r\n\r\n支持：输入：s16p/s32p；采样率：44.1~192 kHz；声道：mono 至 5.1。\r\n\r\nID：truehd.native"
+    },
+    {
+      "私有ID": "mlp.native",
+      "显示名称": "Meridian Lossless Packing (MLP)",
+      "命令行编码器名": "mlp",
+      "描述": "MLP 无损编码，常用于 DVD-Audio；实验性实现。",
+      "质量参数列表": [],
+      "特殊参数列表": [
+        {
+          "参数名": "-max_interval",
+          "值范围说明": "8~128",
+          "说明": "新帧头的最大间隔，默认 16 帧",
+          "默认值": ""
+        },
+        {
+          "参数名": "-lpc_type",
+          "值范围说明": "levinson/cholesky",
+          "说明": "LPC 算法，默认 levinson",
+          "默认值": ""
+        },
+        {
+          "参数名": "-prediction_order",
+          "值范围说明": "estimation/search",
+          "说明": "预测阶数选择方法，默认 estimation",
+          "默认值": ""
+        }
+      ],
+      "默认附加参数列表": [
+        {
+          "参数名": "-strict:a",
+          "值范围说明": "-2",
+          "说明": "允许实验性音频编码器",
+          "默认值": "-2"
+        }
+      ],
+      "支持说明": "输入：s16p/s32p；采样率：44.1/48/88.2/96/176.4/192 kHz；最多 5.1 声道。",
+      "旧版命令文本": "",
+      "是否复制流": false,
+      "是否禁用": false,
+      "下拉提示文本": "MLP 无损编码，常用于 DVD-Audio；实验性实现。\r\n\r\n命令：-c:a mlp\r\n\r\n默认附加：-strict:a -2\r\n\r\n进阶参数：\r\n  -max_interval 8~128（新帧头的最大间隔，默认 16 帧）\r\n  -lpc_type levinson/cholesky（LPC 算法，默认 levinson）\r\n  -prediction_order estimation/search（预测阶数选择方法，默认 estimation）\r\n\r\n支持：输入：s16p/s32p；采样率：44.1/48/88.2/96/176.4/192 kHz；最多 5.1 声道。\r\n\r\nID：mlp.native"
+    },
+    {
+      "私有ID": "speex.libspeex",
+      "显示名称": "Speex",
+      "命令行编码器名": "libspeex",
+      "描述": "面向语音的有损编码。",
+      "质量参数列表": [
+        {
+          "参数名": "-cbr_quality",
+          "值范围说明": "0~10",
+          "说明": "CBR 质量，默认 8",
+          "默认值": ""
+        },
+        {
+          "参数名": "-q:a",
+          "值范围说明": "0~10",
+          "说明": "VBR 质量",
+          "默认值": ""
+        },
+        {
+          "参数名": "-b:a",
+          "值范围说明": "目标码率，与 -abr 1 配合可启用平均码率模式",
+          "说明": "",
+          "默认值": ""
+        }
+      ],
+      "特殊参数列表": [
+        {
+          "参数名": "-abr",
+          "值范围说明": "0/1",
+          "说明": "平均码率模式，默认关闭",
+          "默认值": ""
+        },
+        {
+          "参数名": "-vad",
+          "值范围说明": "0/1",
+          "说明": "语音活动检测",
+          "默认值": ""
+        },
+        {
+          "参数名": "-dtx",
+          "值范围说明": "0/1",
+          "说明": "静音时减少发送",
+          "默认值": ""
+        },
+        {
+          "参数名": "-frames_per_packet",
+          "值范围说明": "1~8",
+          "说明": "每个数据包的帧数，默认 1",
+          "默认值": ""
+        }
+      ],
+      "默认附加参数列表": [],
+      "支持说明": "输入：s16；采样率：8/16/32 kHz；mono/stereo。",
+      "旧版命令文本": "",
+      "是否复制流": false,
+      "是否禁用": false,
+      "下拉提示文本": "面向语音的有损编码。\r\n\r\n命令：-c:a libspeex\r\n\r\n质量/码率：\r\n  -cbr_quality 0~10（CBR 质量，默认 8）\r\n  -q:a 0~10（VBR 质量）\r\n  -b:a 目标码率，与 -abr 1 配合可启用平均码率模式\r\n\r\n进阶参数：\r\n  -abr 0/1；0=关闭，1=开启（平均码率模式，默认关闭）\r\n  -vad 0/1；0=关闭，1=开启（语音活动检测）\r\n  -dtx 0/1；0=关闭，1=开启（静音时减少发送）\r\n  -frames_per_packet 1~8（每个数据包的帧数，默认 1）\r\n\r\n支持：输入：s16；采样率：8/16/32 kHz；mono/stereo。\r\n\r\nID：speex.libspeex"
     },
     {
       "私有ID": "ilbc.audiotoolbox",
@@ -8398,7 +8801,7 @@
         {
           "参数名": "-aac_at_mode",
           "值范围说明": "auto/cbr/abr/cvbr/vbr",
-          "说明": "码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a",
+          "说明": "码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR",
           "默认值": ""
         },
         {
@@ -8413,7 +8816,7 @@
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "AudioToolbox iLBC，低码率语音编码。\r\n\r\n命令：-c:a ilbc_at\r\n\r\n进阶参数：\r\n  -aac_at_mode auto/cbr/abr/cvbr/vbr（码率模式：质量用 auto/vbr/cvbr 并设 -q:a；目标码率用 cbr/abr 并设 -b:a）\r\n  -aac_at_quality 0~2（质量/速度级别；0=默认）\r\n\r\n支持：输入：s16/u8。\r\n\r\nID：ilbc.audiotoolbox"
+      "下拉提示文本": "AudioToolbox iLBC，低码率语音编码。\r\n\r\n命令：-c:a ilbc_at\r\n\r\n进阶参数：\r\n  -aac_at_mode auto/cbr/abr/cvbr/vbr（码率模式：vbr 配合 -q:a；cbr/abr/cvbr 配合 -b:a；auto 有 -q:a 时用 VBR，否则用 CBR）\r\n  -aac_at_quality 0~2（质量/速度级别；0=默认）\r\n\r\n支持：输入：s16/u8。\r\n\r\nID：ilbc.audiotoolbox"
     },
     {
       "私有ID": "tta.native",
@@ -8467,15 +8870,15 @@
       "私有ID": "ra.real144",
       "显示名称": "RealAudio 1.0 (14.4K)",
       "命令行编码器名": "real_144",
-      "描述": "仅用于旧 RealAudio 兼容；固定 14.4k，能力有限。",
+      "描述": "仅用于旧 RealAudio 兼容；固定 14.4k。",
       "质量参数列表": [],
       "特殊参数列表": [],
       "默认附加参数列表": [],
-      "支持说明": "",
+      "支持说明": "输入：s16；采样率：8 kHz；单声道。",
       "旧版命令文本": "",
       "是否复制流": false,
       "是否禁用": false,
-      "下拉提示文本": "仅用于旧 RealAudio 兼容；固定 14.4k，能力有限。\r\n\r\n命令：-c:a real_144\r\n\r\nID：ra.real144"
+      "下拉提示文本": "仅用于旧 RealAudio 兼容；固定 14.4k。\r\n\r\n命令：-c:a real_144\r\n\r\n支持：输入：s16；采样率：8 kHz；单声道。\r\n\r\nID：ra.real144"
     },
     {
       "私有ID": "wavpack.native",
@@ -9947,9 +10350,232 @@
       }
     },
     {
-      "名称": "x264 最终压制",
+      "名称": "x264 最终压制 8bit 兼容",
       "数据": {
         "预设备注": "x264 默认推荐质量，考虑到 264 较为过时，所以选用 slower 预设。注意对于画面细节巨量的场景请自行按照需求缩小质量值。此预设仅包含视频参数！",
+        "预设文件版本": 6,
+        "输出容器": "",
+        "输出_输出文件参数使用方法": "正常使用",
+        "输出_MP4索引前置": false,
+        "输出目录": "",
+        "输出_自动命名选项": "附加_递增时间戳",
+        "输出命名_开头文本": "",
+        "输出命名_替代文本": "",
+        "输出命名_结尾文本": "",
+        "输出命名_保留创建时间": false,
+        "输出命名_保留修改时间": false,
+        "输出命名_保留访问时间": false,
+        "解码参数_解码器": "",
+        "解码参数_CPU解码线程数": "",
+        "解码参数_解码数据格式": "",
+        "解码参数_指定硬件的参数名": "",
+        "解码参数_指定硬件的参数": "",
+        "视频参数_编码器_类型": "视频",
+        "视频参数_编码器_分类名称": "H.264/AVC",
+        "视频参数_编码器_具体编码": "libx264",
+        "视频参数_编码器_图片编码器质量值": "",
+        "视频参数_编码器_编码预设": "slower",
+        "视频参数_编码器_配置文件": "",
+        "视频参数_编码器_场景优化": "",
+        "视频参数_编码器_gpu": "",
+        "视频参数_编码器_threads": "",
+        "视频参数_分辨率": "",
+        "视频参数_分辨率自动计算_宽度": "",
+        "视频参数_分辨率自动计算_高度": "",
+        "视频参数_分辨率自动计算_缩放滤镜": "",
+        "视频参数_分辨率自动计算_缩放算法": "",
+        "视频参数_分辨率_裁剪滤镜参数": "",
+        "视频参数_帧速率": "",
+        "视频参数_帧速率模式": "",
+        "视频参数_抽帧_max": "",
+        "视频参数_抽帧_keep": "",
+        "视频参数_抽帧_hi": "",
+        "视频参数_抽帧_lo": "",
+        "视频参数_抽帧_frac": "",
+        "视频参数_插帧_目标帧率": "",
+        "视频参数_插帧_插帧模式": "",
+        "视频参数_插帧_运动估计模式": "",
+        "视频参数_插帧_运动估计算法": "",
+        "视频参数_插帧_运动补偿模式": "",
+        "视频参数_插帧_可变块大小的运动补偿": false,
+        "视频参数_插帧_块大小": "",
+        "视频参数_插帧_搜索范围": "",
+        "视频参数_插帧_场景变化检测强度": "",
+        "视频参数_NV_FRUC_目标帧率": "",
+        "视频参数_NV_FRUC_质量和速度": "",
+        "视频参数_NV_FRUC_网格大小": "",
+        "视频参数_动态模糊_连续混合帧数": "",
+        "视频参数_动态模糊_每帧权重": "",
+        "视频参数_动态模糊_输出缩放系数": "",
+        "视频参数_动态模糊_处理颜色平面": "",
+        "视频参数_超分_直接面板": {
+          "目标宽度": "",
+          "目标高度": "",
+          "上采样算法": "",
+          "下采样算法": "",
+          "抗振铃强度": "",
+          "着色器文件路径": ""
+        },
+        "视频参数_超分_滤镜叠加策略组": [],
+        "视频参数_降噪_方式": "未选择",
+        "视频参数_降噪_参数1": "",
+        "视频参数_降噪_参数2": "",
+        "视频参数_降噪_参数3": "",
+        "视频参数_降噪_参数4": "",
+        "视频参数_锐化_方式": "未选择",
+        "视频参数_锐化_参数1": "",
+        "视频参数_锐化_参数2": "",
+        "视频参数_锐化_参数3": "",
+        "视频参数_胶片颗粒_方式": "未选择",
+        "视频参数_胶片颗粒_参数1": "",
+        "视频参数_胶片颗粒_参数2": "",
+        "视频参数_胶片颗粒_参数3": "",
+        "视频参数_胶片颗粒_参数4": "",
+        "视频参数_平滑断层_方式": "未选择",
+        "视频参数_平滑断层_参数1": "",
+        "视频参数_平滑断层_参数2": "",
+        "视频参数_平滑断层_参数3": "",
+        "视频参数_平滑断层_参数4": "",
+        "视频参数_处理扫描方式": "未选择",
+        "视频参数_画面翻转_角度翻转": "未选择",
+        "视频参数_画面翻转_镜像翻转": "未选择",
+        "视频参数_烧录字幕_滤镜选择": "未选择",
+        "视频参数_烧录字幕_字幕来源是外部文件": "未选择",
+        "视频参数_烧录字幕_字幕格式优先级": [],
+        "视频参数_烧录字幕_外部字幕文件名": "",
+        "视频参数_烧录字幕_外部字幕文件夹位置": "",
+        "视频参数_烧录字幕_指定内嵌的流": "",
+        "视频参数_烧录字幕_基本样式_名称": "",
+        "视频参数_烧录字幕_基本样式_大小": 0,
+        "视频参数_烧录字幕_基本样式_粗体": false,
+        "视频参数_烧录字幕_基本样式_斜体": false,
+        "视频参数_烧录字幕_基本样式_下划线": false,
+        "视频参数_烧录字幕_基本样式_删除线": false,
+        "视频参数_烧录字幕_边框样式": "未选择",
+        "视频参数_烧录字幕_描边宽度": "",
+        "视频参数_烧录字幕_阴影距离": "",
+        "视频参数_烧录字幕_主要颜色": {
+          "已设置": false,
+          "A": 255,
+          "R": 0,
+          "G": 0,
+          "B": 0
+        },
+        "视频参数_烧录字幕_次要颜色": {
+          "已设置": false,
+          "A": 255,
+          "R": 0,
+          "G": 0,
+          "B": 0
+        },
+        "视频参数_烧录字幕_描边颜色": {
+          "已设置": false,
+          "A": 255,
+          "R": 0,
+          "G": 0,
+          "B": 0
+        },
+        "视频参数_烧录字幕_背景颜色": {
+          "已设置": false,
+          "A": 255,
+          "R": 0,
+          "G": 0,
+          "B": 0
+        },
+        "视频参数_烧录字幕_字体文件夹": "",
+        "视频参数_烧录字幕_对齐方位": "未选择",
+        "视频参数_烧录字幕_垂直边距": "",
+        "视频参数_烧录字幕_左边距": "",
+        "视频参数_烧录字幕_右边距": "",
+        "视频参数_烧录字幕_字距": "",
+        "视频参数_烧录字幕_行距": "",
+        "视频参数_烧录字幕_补充样式": "",
+        "视频参数_烧录字幕_自己写滤镜取代所有设置": "",
+        "视频参数_比特率_控制方式": "CRF",
+        "视频参数_质量控制_参数名": "crf",
+        "视频参数_质量控制_值": "23",
+        "视频参数_比特率_基础": "",
+        "视频参数_比特率_最低值": "",
+        "视频参数_比特率_最高值": "",
+        "视频参数_比特率_缓冲区": "",
+        "视频参数_质量控制_进阶参数集": "",
+        "视频参数_色彩管理_像素格式": "yuv420p",
+        "视频参数_色彩管理_像素格式预先转换": "",
+        "视频参数_色彩管理_滤镜选择": "",
+        "视频参数_色彩管理_矩阵系数": "",
+        "视频参数_色彩管理_色域": "",
+        "视频参数_色彩管理_传输特性": "",
+        "视频参数_色彩管理_范围": "",
+        "视频参数_色彩管理_色调映射算法": "",
+        "视频参数_色彩管理_处理方式": "",
+        "视频参数_色彩管理_启用调整亮度": false,
+        "视频参数_色彩管理_亮度": "",
+        "视频参数_色彩管理_启用调整对比度": false,
+        "视频参数_色彩管理_对比度": "",
+        "视频参数_色彩管理_启用调整饱和度": false,
+        "视频参数_色彩管理_饱和度": "",
+        "视频参数_色彩管理_启用调整伽马": false,
+        "视频参数_色彩管理_伽马": "",
+        "视频参数_视频帧服务器_使用AviSynth": false,
+        "视频参数_视频帧服务器_avs脚本文件": "",
+        "视频参数_视频帧服务器_使用VapourSynth": false,
+        "视频参数_视频帧服务器_vpy脚本文件": "",
+        "音频参数_编码器_代号": "",
+        "音频参数_比特率": "",
+        "音频参数_质量参数名": "",
+        "音频参数_质量值": "",
+        "音频参数_质量参数名2": "",
+        "音频参数_质量值2": "",
+        "音频参数_声道数": "",
+        "音频参数_位深度": "",
+        "音频参数_采样率": "",
+        "音频参数_响度标准化_启用调整目标响度": false,
+        "音频参数_响度标准化_目标响度": "",
+        "音频参数_响度标准化_启用调整动态范围": false,
+        "音频参数_响度标准化_动态范围": "",
+        "音频参数_响度标准化_启用调整峰值电平": false,
+        "音频参数_响度标准化_峰值电平": "",
+        "滤镜排序系统": [],
+        "自定义参数_视频滤镜": "",
+        "自定义参数_音频滤镜": "",
+        "自定义参数_视频参数": "",
+        "自定义参数_音频参数": "",
+        "自定义参数_开头参数": "",
+        "自定义参数_之前参数": "",
+        "自定义参数_之后参数": "",
+        "自定义参数_最后参数": "",
+        "自定义参数_完全自己写": "",
+        "剪辑区间_方法": "未知",
+        "剪辑区间_入点": "",
+        "剪辑区间_出点": "",
+        "剪辑区间_向前解码多久秒": "",
+        "流控制_启用保留其他视频流": false,
+        "流控制_将视频参数应用于指定流": [],
+        "流控制_启用保留其他音频流": false,
+        "流控制_将音频参数应用于指定流": [],
+        "流控制_将字幕参数应用于指定流": [],
+        "流控制_如何操作指定的字幕": "未选择",
+        "流控制_启用保留其他字幕流": false,
+        "流控制_自动混流SRT": false,
+        "流控制_自动混流ASS": false,
+        "流控制_自动混流SSA": false,
+        "流控制_自动混流的字幕转为MOVTEXT": false,
+        "流控制_元数据选项": "未选择",
+        "流控制_章节选项": "未选择",
+        "流控制_附件选项": "未选择",
+        "元数据_要写入的信息": [],
+        "章节_来源": "未选择",
+        "章节_文件路径": "",
+        "附件_要写入的附件": [],
+        "计算机名称": "",
+        "输出位置": "",
+        "输出位置_保留子文件夹结构起始点": ""
+      }
+    },
+    {
+      "名称": "x264 最终压制 10bit",
+      "数据": {
+        "预设备注": "264 的 10bit 在 PC 以外的设备上几乎不支持，如果要在非常规电脑上播放则不要选择此 10bit。此预设仅包含视频参数！",
         "预设文件版本": 6,
         "输出容器": "",
         "输出_输出文件参数使用方法": "正常使用",
