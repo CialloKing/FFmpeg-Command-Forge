@@ -294,11 +294,12 @@ export async function buildPlan(doc: PresetDocument, context: ExecutionContext, 
         appendCustom(args, a.自定义参数_之前参数);
         args.push(...extra.inputs, ...clipping.after);
         if (g.graph) { add(args, '-filter_complex', g.graph); }
-        args.push(...g.maps, ...g.outputFilters, ...encode(a, g, phase, log, appendCustom));
+        const discard = phase === 'pass1' || a.输出_输出文件参数使用方法 === 2;
+        const gifOutput = !discard && (!managed || actualExt === '.gif');
+        args.push(...g.maps, ...g.outputFilters, ...encode(a, g, phase, log, gifOutput, appendCustom));
         if (phase !== 'single') { passlogArg = args.length - 1; }
         if (phase === 'pass1') { args.push('-an'); }
         args.push(...extra.outputs);
-        const discard = phase === 'pass1' || a.输出_输出文件参数使用方法 === 2;
         // Forge 允许逐项改写输出后缀，防止给覆盖成其他容器的任务传入 MP4 参数。
         if (!discard && mp4FastStart && (!managed || actualExt === '.mp4')) { args.push('-movflags', '+faststart'); }
         appendCustom(args, a.自定义参数_之后参数);

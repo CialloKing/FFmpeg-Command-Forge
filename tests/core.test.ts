@@ -107,7 +107,7 @@ test('原版参数与 TypeScript 执行计划保持一致', async () => {
     { name: 'chapters attachments', preset: { 章节_来源: '文本文档', 章节_文件路径: 'D:\\chapters.txt', 流控制_附件选项: '保留附件', 附件_要写入的附件: [{ 类型: 'MP4封面图', 文件路径: 'D:\\cover.png' }, { 类型: '字体文件', 文件路径: 'D:\\font.ttf' }] } },
     { name: 'cuda interpolate superres', preset: { 视频参数_分辨率自动计算_缩放滤镜: 'scale_cuda', 视频参数_分辨率自动计算_宽度: '1280', 视频参数_分辨率自动计算_缩放算法: 'lanczos', 视频参数_插帧_目标帧率: '60', 视频参数_插帧_运动估计算法: '基于 Hexagon', 视频参数_超分_滤镜叠加策略组: [{ 目标宽度: '1920', 着色器文件路径: 'D:\\shaders\\test.glsl' }] } }
   );
-  for (const name of Object.keys(data.video)) { cases.push({ name: 'video catalog/' + name, preset: { 视频参数_编码器_具体编码: name, 视频参数_编码器_编码预设: 'fast', 视频参数_编码器_配置文件: 'main', 视频参数_编码器_场景优化: 'film', 视频参数_编码器_图片编码器质量值: '2' } }); }
+  for (const name of Object.keys(data.video)) { cases.push({ name: 'video catalog/' + name, output: name === 'gif' ? 'D:\\输出\\result.gif' : undefined, preset: { 视频参数_编码器_具体编码: name, 视频参数_编码器_编码预设: 'fast', 视频参数_编码器_配置文件: 'main', 视频参数_编码器_场景优化: 'film', 视频参数_编码器_图片编码器质量值: '2' } }); }
   for (const audio of data.audio) { cases.push({ name: 'audio catalog/' + audio.私有ID, preset: { 音频参数_编码器_代号: audio.私有ID, 音频参数_质量参数名: 'q:a', 音频参数_质量值: '2' } }); }
   const input = 'D:\\素材\\视频 test.mp4', output = 'D:\\输出\\result.mkv';
   const requests = cases.map(x => ({ preset: x.preset, input: x.input ?? input, output: x.output ?? output, duration: x.duration || '' }));
@@ -128,10 +128,35 @@ test('原版参数与 TypeScript 执行计划保持一致', async () => {
         assert.equal(stage.args[stage.overwriteArg], '-n');
         expected[stage.overwriteArg] = '-n';
       }
+      if (cases[i].name === 'video catalog/gif') {
+        // 原版把 GIF 封装参数当成了流参数。转码时必须使用不带选择器的 -loop。
+        const index = expected.indexOf('-loop:v:0');
+        assert.notEqual(index, -1);
+        expected[index] = '-loop';
+      }
       assert.deepEqual(stage.args, expected, cases[i].name);
       assert.equal(stage.graph, r.滤镜图, cases[i].name);
     });
   }
+});
+
+test('GIF 循环只作用于 GIF 输出，旧预设保留原有字段', async () => {
+  const legacy = { 预设文件版本: 6, 输出容器: '.gif', 视频参数_编码器_具体编码: 'gif', 流控制_将视频参数应用于指定流: ['0'] };
+  const doc = importPreset(legacy);
+  assert.deepEqual(JSON.parse(exportPreset(doc)), legacy);
+  const context = defaultContext();
+  context.inputs = [{ id: 'gif', path: 'input.mp4', output: 'result.GIF' }, { id: 'other', path: 'input.mp4', output: 'result.mkv' }];
+  const previous = await buildPlan(doc, context);
+  assert.ok(previous.tasks.every(task => !task.stages[0].args.includes('-loop')));
+  const current = patchPreset(doc, '视频参数_编码器_图片编码器质量值', '0');
+  const plan = await buildPlan(importPreset(exportPreset(current)), context);
+  assert.equal(plan.status, 'ready', JSON.stringify(plan.issues));
+  const [gif, other] = plan.tasks.map(task => task.stages[0].args);
+  assert.equal(gif.filter(arg => arg.startsWith('-loop')).length, 1);
+  assert.equal(gif[gif.indexOf('-loop') + 1], '0');
+  assert.ok(!other.includes('-loop'));
+  const discarded = await buildPlan(patchPreset(current, '输出_输出文件参数使用方法', '声明丢弃输出'), context);
+  assert.ok(discarded.tasks.every(task => !task.stages[0].args.includes('-loop')));
 });
 
 test('旧预设缺少 MP4 索引前置字段时保持默认行为，逐项替换容器后跳过前置', async () => {

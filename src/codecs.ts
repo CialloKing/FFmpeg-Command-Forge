@@ -28,7 +28,7 @@ function quality(a: Preset, parts: string[], selector: string, phase: string): v
   raw(parts, extra);
 }
 export interface GraphResult { graph: string; maps: string[]; outputFilters: string[]; video: string[]; audio: string[]; videoCount: number; audioCount: number; subtitleCount: number; requestVideo: boolean; requestAudio: boolean; videoFiltered: boolean; audioFiltered: boolean }
-export function encode(a: Preset, g: GraphResult, phase: string, passlog: string, appendCustom: (args: string[], text: string) => void): string[] {
+export function encode(a: Preset, g: GraphResult, phase: string, passlog: string, gifOutput: boolean, appendCustom: (args: string[], text: string) => void): string[] {
   const result: string[] = [], video = videoCodec(a), audio = audioCodec(a);
   if (video?.命令行编码器名) {
     if (video.是否禁用) { result.push('-vn'); }
@@ -36,9 +36,17 @@ export function encode(a: Preset, g: GraphResult, phase: string, passlog: string
     else if (!(video.是否复制流 && g.videoFiltered)) { for (const s of g.video) { add(result, '-c', video.命令行编码器名, s); } }
   }
   if (g.requestVideo && !video?.是否禁用) {
-    for (const s of g.video.length ? g.video : ['']) {
+    const imageQualityOption = video?.图片质量?.参数名.trim() ?? '-q:v';
+    const imageQuality = a.视频参数_编码器_图片编码器质量值;
+    for (const [index, s] of (g.video.length ? g.video : ['']).entries()) {
       if (video && !video.是否复制流) {
-        for (const [role, key] of [['编码预设', '编码预设'], ['配置文件', '配置文件'], ['场景优化', '场景优化'], ['图片质量', '图片编码器质量值']]) { add(result, video[role] ? video[role].参数名 : ({ 编码预设: '-preset', 配置文件: '-profile', 场景优化: '-tune', 图片质量: '-q:v' } as Record<string, string>)[role], a['视频参数_编码器_' + key], s); }
+        for (const [role, fallback] of [['编码预设', '-preset'], ['配置文件', '-profile'], ['场景优化', '-tune']]) { add(result, video[role]?.参数名 ?? fallback, a['视频参数_编码器_' + role], s); }
+        if (imageQualityOption === '-loop') {
+          // GIF 封装器只接受输出级 -loop，附加流选择器会让 FFmpeg 拒绝整条命令。
+          if (gifOutput && index === 0) { add(result, '-loop', imageQuality.trim()); }
+        } else {
+          add(result, imageQualityOption, imageQuality, s);
+        }
       }
       if (!video?.是否复制流) { add(result, '-r', a.视频参数_帧速率, s); add(result, '-fps_mode', fpsMode(a.视频参数_帧速率模式), s); add(result, '-pix_fmt', a.视频参数_色彩管理_像素格式, s); }
       if (colorMetadata(a)) { for (const [name, key] of [['-colorspace', '矩阵系数'], ['-color_primaries', '色域'], ['-color_trc', '传输特性'], ['-color_range', '范围']]) { add(result, name, key === '范围' ? colorRange(a['视频参数_色彩管理_' + key]) : colorValue(a['视频参数_色彩管理_' + key]), s); } }

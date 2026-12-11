@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 const root = path.resolve(process.argv[2] || 'D:/C#project/FFmpegFreeUI');
-const revision = 'ffae85c1090386aef86b26ac403707b5f623b067';
+const revision = '956ec20b4acde074db5af6f675b28df8cbde2e75';
 // 直接读取 Git 中的固定版本，避免本地修改和检出换行规则影响生成结果。
 const upstreamFile = relative => execFileSync('git', ['show', `${revision}:${relative}`], { cwd: root, encoding: 'utf8' });
 await mkdir('tools/oracle/generated', { recursive: true });
@@ -17,11 +17,11 @@ const sources = [
   [base + '预设命令行核心_v6.vb'], [base + '预设命令行滤镜图_v6.vb'],
   [base + '预设滤镜排序_v6.vb'], [base + '预设区段_画面效果字幕_v6.vb'],
   [base + '预设区段_剪辑自定义_v6.vb'],
-  [base + '预设区段_画面帧_v6.vb', 317], [base + '预设区段_质量色彩音频_v6.vb', 127],
+  [base + '预设区段_画面帧_v6.vb', 317], [base + '预设区段_质量色彩音频_v6.vb', 128],
   [base + '预设区段_高级流控制_v6.vb', 210], [base + '预设区段_输出解码编码_v6.vb', 252],
-  [base + '预设存储_v6.vb', 96, 113]
+  [base + '预设存储_v6.vb', 97, 114]
 ];
-const manifest = { repository: 'https://github.com/Lake1059/FFmpegFreeUI', revision, version: '6.6.6', sources: [] };
+const manifest = { repository: 'https://github.com/Lake1059/FFmpegFreeUI', revision, version: '6.6.8', sources: [] };
 for (const [relative, start, end] of sources) {
   const content = upstreamFile(relative);
   manifest.sources.push({ path: relative, sha256: createHash('sha256').update(content).digest('hex'), start, end });

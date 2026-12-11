@@ -28,10 +28,11 @@ export function createParameterEditor(options: ParameterEditorOptions) {
     音频参数_编码器_代号: '-c:a · 使用 3FUI 私有 ID', 音频参数_比特率: '-b:a', 音频参数_采样率: '-ar', 音频参数_位深度: '-sample_fmt', 解码参数_解码器: '-hwaccel', 解码参数_解码数据格式: '-hwaccel_output_format', 剪辑区间_入点: '-ss / trim · 建议使用 00:00:10 或 10.0', 剪辑区间_出点: '-to / trim · 建议使用 00:00:20 或 20.0',
     输出_自动命名选项: '自动命名与冲突处理包含在完整脚本中',
     输出_MP4索引前置: '-movflags +faststart · 预设输出容器设为 .mp4 时生效',
+    视频参数_编码器_图片编码器质量值: 'GIF 循环次数（-loop）：-1 不循环，0 无限循环，留空使用 FFmpeg 默认值',
     自定义参数_完全自己写: '覆盖自动生成的 FFmpeg 参数；按原版 Windows 参数语法解析，不执行 Shell 代码'
   };
   const familyHints: [string, string][] = [
-    ['视频参数_编码器_配置文件', '-profile'], ['视频参数_编码器_场景优化', '-tune'], ['视频参数_编码器_图片', '-q:v'], ['视频参数_编码器_gpu', '-gpu'], ['视频参数_编码器_threads', '-threads'], ['解码参数_CPU', '-threads'],
+    ['视频参数_编码器_配置文件', '-profile'], ['视频参数_编码器_场景优化', '-tune'], ['视频参数_编码器_gpu', '-gpu'], ['视频参数_编码器_threads', '-threads'], ['解码参数_CPU', '-threads'],
     ['视频参数_分辨率自动', 'scale / scale_cuda · w / h / flags / interp_algo'], ['视频参数_抽帧', 'mpdecimate · max / keep / hi / lo / frac'], ['视频参数_插帧', 'minterpolate · fps / mi_mode / me_mode / me / mc_mode'], ['视频参数_NV_FRUC', 'fruc_vulkan · fps / perf / grid'], ['视频参数_动态模糊', 'tmix · frames / weights / scale / planes'],
     ['视频参数_超分', 'libplacebo · upscaler / downscaler / custom_shader_path'], ['视频参数_降噪', 'hqdn3d / nlmeans / atadenoise / bm3d / bilateral_cuda'], ['视频参数_锐化', 'cas / unsharp'], ['视频参数_胶片颗粒', 'noise / apply_filmgrain'], ['视频参数_平滑断层', 'deband / gradfun / libplacebo'], ['视频参数_处理扫描', 'yadif / bwdif / tinterlace / fieldmatch / pullup'], ['视频参数_画面翻转', 'transpose / hflip / vflip'],
     ['视频参数_烧录字幕', 'subtitles / ass · filename / stream_index / fontsdir / force_style'], ['视频参数_色彩管理', 'colorspace / zscale / libplacebo / eq · -colorspace / -color_primaries / -color_trc / -color_range'], ['视频参数_质量控制', '-crf / -cq / -qp / -rc'], ['视频参数_比特率_控制', '-rc / -pass / -passlogfile'], ['音频参数_质量', '-q:a / -compression_level'], ['音频参数_声道', 'aformat · channel_layouts'], ['音频参数_响度', 'loudnorm · I / LRA / TP'],
@@ -120,7 +121,7 @@ export function createParameterEditor(options: ParameterEditorOptions) {
       if (current && !knownId) { options.unshift([current, t('未知：{0}', current)]); }
       input = choiceInput(options, knownId ?? current, v => edit(path, v));
     } else if (key === '视频参数_编码器_具体编码' || key === '输出容器') {
-      const choices = key === '视频参数_编码器_具体编码' ? Object.keys(data.video) : ['.mp4', 'mkv', 'webm', 'mov', 'mp3', 'flac', 'wav', 'opus', 'png'];
+      const choices = key === '视频参数_编码器_具体编码' ? Object.keys(data.video) : ['.mp4', 'mkv', 'webm', 'mov', 'mp3', 'flac', 'wav', 'opus', 'png', '.gif'];
       input = choiceInput(choices.map(choice => [choice, choice]), String(value ?? ''), v => edit(path, v), true);
     } else if (/自定义参数|自己写滤镜|进阶参数集/.test(key)) {
       const area = el('textarea', 'mono'); area.value = value ?? ''; area.oninput = () => edit(path, area.value); input = area;
