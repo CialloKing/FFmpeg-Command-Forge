@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/Lake1059/FFmpegFreeUI",
-  "revision": "ea084797573c03f549f334f12c6ebd5164b4e9c6",
-  "version": "6.6.9",
+  "revision": "9f3aa3489866d1357f7009976dd37b748b99c160",
+  "version": "6.6.10",
   "sources": [
     {
       "path": "FFmpegFreeUI/功能/视频编码器数据库_v6.vb",
