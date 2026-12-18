@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
   <title id="title">CialloKing/FFmpeg-Command-Forge Star History</title>
-  <desc id="desc">Star history through 2026-12-18.</desc>
+  <desc id="desc">Star history through 2026-12-19.</desc>
   <rect x="0.5" y="0.5" width="719" height="359" rx="8" fill="#ffffff" stroke="#d0d7de"/>
   <text x="70" y="38" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="26" font-weight="600">FFmpeg-Command-Forge Star History</text>
   <text x="690" y="38" text-anchor="end" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600">2 Stars</text>
@@ -12,9 +12,9 @@
   <text x="58" y="71" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2</text>
   <line x1="70" y1="302" x2="690" y2="302" stroke="#8c959f" stroke-width="1"/>
   <text x="70" y="338" text-anchor="start" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-11-06</text>
-  <text x="276.67" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-11-20</text>
-  <text x="483.33" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-12-04</text>
-  <text x="690" y="338" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-12-18</text>
-  <path data-series="stars" d="M 70 183 L 84.76 183 L 99.52 183 L 114.29 183 L 129.05 183 L 143.81 183 L 158.57 183 L 173.33 183 L 188.1 183 L 202.86 183 L 217.62 183 L 232.38 183 L 247.14 183 L 261.9 183 L 276.67 183 L 291.43 183 L 306.19 183 L 320.95 183 L 335.71 183 L 350.48 64 L 365.24 64 L 380 64 L 394.76 64 L 409.52 64 L 424.29 64 L 439.05 64 L 453.81 64 L 483.33 64 L 498.1 64 L 512.86 64 L 527.62 64 L 542.38 64 L 557.14 64 L 571.9 64 L 586.67 64 L 601.43 64 L 616.19 64 L 630.95 64 L 645.71 64 L 660.48 64 L 675.24 64 L 690 64" fill="none" stroke="#0969da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <text x="271.86" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-11-20</text>
+  <text x="488.14" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-12-05</text>
+  <text x="690" y="338" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-12-19</text>
+  <path data-series="stars" d="M 70 183 L 84.42 183 L 98.84 183 L 113.26 183 L 127.67 183 L 142.09 183 L 156.51 183 L 170.93 183 L 185.35 183 L 199.77 183 L 214.19 183 L 228.6 183 L 243.02 183 L 257.44 183 L 271.86 183 L 286.28 183 L 300.7 183 L 315.12 183 L 329.53 183 L 343.95 64 L 358.37 64 L 372.79 64 L 387.21 64 L 401.63 64 L 416.05 64 L 430.47 64 L 444.88 64 L 473.72 64 L 488.14 64 L 502.56 64 L 516.98 64 L 531.4 64 L 545.81 64 L 560.23 64 L 574.65 64 L 589.07 64 L 603.49 64 L 617.91 64 L 632.33 64 L 646.74 64 L 661.16 64 L 675.58 64 L 690 64" fill="none" stroke="#0969da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
   <circle data-series="stars" cx="690" cy="64" r="4.5" fill="#0969da" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke"/>
 </svg>
