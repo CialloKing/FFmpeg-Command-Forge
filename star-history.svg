@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
   <title id="title">CialloKing/FFmpeg-Command-Forge Star History</title>
-  <desc id="desc">Star history through 2026-12-23.</desc>
+  <desc id="desc">Star history through 2026-12-24.</desc>
   <rect x="0.5" y="0.5" width="719" height="359" rx="8" fill="#ffffff" stroke="#d0d7de"/>
   <text x="70" y="38" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="26" font-weight="600">FFmpeg-Command-Forge Star History</text>
   <text x="690" y="38" text-anchor="end" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600">3 Stars</text>
@@ -14,9 +14,9 @@
   <text x="58" y="71" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">3</text>
   <line x1="70" y1="302" x2="690" y2="302" stroke="#8c959f" stroke-width="1"/>
   <text x="70" y="338" text-anchor="start" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-11-06</text>
-  <text x="267.87" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-11-21</text>
-  <text x="492.13" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-12-08</text>
-  <text x="690" y="338" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-12-23</text>
-  <path data-series="stars" d="M 70 222.67 L 83.19 222.67 L 96.38 222.67 L 109.57 222.67 L 122.77 222.67 L 135.96 222.67 L 149.15 222.67 L 162.34 222.67 L 175.53 222.67 L 188.72 222.67 L 201.91 222.67 L 215.11 222.67 L 228.3 222.67 L 241.49 222.67 L 254.68 222.67 L 267.87 222.67 L 281.06 222.67 L 294.26 222.67 L 307.45 222.67 L 320.64 143.33 L 333.83 143.33 L 347.02 143.33 L 360.21 143.33 L 373.4 143.33 L 386.6 143.33 L 399.79 143.33 L 412.98 143.33 L 439.36 143.33 L 452.55 143.33 L 465.74 143.33 L 478.94 143.33 L 492.13 143.33 L 505.32 143.33 L 518.51 143.33 L 531.7 143.33 L 544.89 143.33 L 558.09 143.33 L 571.28 143.33 L 584.47 143.33 L 597.66 143.33 L 610.85 143.33 L 624.04 143.33 L 637.23 143.33 L 650.43 143.33 L 663.62 143.33 L 676.81 64 L 690 64" fill="none" stroke="#0969da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <text x="276.67" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-11-22</text>
+  <text x="483.33" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-12-08</text>
+  <text x="690" y="338" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-12-24</text>
+  <path data-series="stars" d="M 70 222.67 L 82.92 222.67 L 95.83 222.67 L 108.75 222.67 L 121.67 222.67 L 134.58 222.67 L 147.5 222.67 L 160.42 222.67 L 173.33 222.67 L 186.25 222.67 L 199.17 222.67 L 212.08 222.67 L 225 222.67 L 237.92 222.67 L 250.83 222.67 L 263.75 222.67 L 276.67 222.67 L 289.58 222.67 L 302.5 222.67 L 315.42 143.33 L 328.33 143.33 L 341.25 143.33 L 354.17 143.33 L 367.08 143.33 L 380 143.33 L 392.92 143.33 L 405.83 143.33 L 431.67 143.33 L 444.58 143.33 L 457.5 143.33 L 470.42 143.33 L 483.33 143.33 L 496.25 143.33 L 509.17 143.33 L 522.08 143.33 L 535 143.33 L 547.92 143.33 L 560.83 143.33 L 573.75 143.33 L 586.67 143.33 L 599.58 143.33 L 612.5 143.33 L 625.42 143.33 L 638.33 143.33 L 651.25 143.33 L 664.17 64 L 677.08 64 L 690 64" fill="none" stroke="#0969da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
   <circle data-series="stars" cx="690" cy="64" r="4.5" fill="#0969da" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke"/>
 </svg>
