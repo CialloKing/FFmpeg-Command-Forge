@@ -6,6 +6,16 @@ const verify = '-v error -select_streams v:0 -show_entries packet=pts:stream=tim
 
 // 探测输出只有数值和哈希。源视频的 B 帧按显示顺序检查，每个成品段还须逐帧匹配时间基。
 export const windowsSegmentHelpers = `
+function Get-ForgeHash($file) {
+  $algorithm = [Security.Cryptography.SHA256]::Create()
+  $stream = [IO.File]::OpenRead((Get-Item -LiteralPath $file -Force).FullName)
+  try { return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-','').ToLowerInvariant() }
+  finally { $stream.Dispose(); $algorithm.Dispose() }
+}
+function New-ForgeLink($source, $target) {
+  try { [void](New-Item -ItemType HardLink -Path $target -Target $source -ErrorAction Stop) }
+  catch { [IO.File]::Copy($source, $target, $false) }
+}
 function Get-ForgeTimeline($probe, $arguments) {
   $pts = New-Object 'System.Collections.Generic.List[double]'
   $rate = $null; $duration = 0; $start = $null
@@ -40,6 +50,7 @@ function Test-ForgePart($probe, $part, $count, $num, $den, $previous) {
   return $header
 }`;
 
+// 片段校验通过后才放入断点目录。合并始终读本次工作目录，成功后仅移除用过的断点。
 export function windowsSegments(task: PlannedTask, preset: Preset, invoke: Invoke): string {
   const [scan, video, merge] = task.stages.slice(-3);
   const probe = psQuote(scan.executable);
@@ -48,6 +59,13 @@ export function windowsSegments(task: PlannedTask, preset: Preset, invoke: Invok
   $forge_rate = "$forge_timescale/$forgeDen"
   $forgeDir = (New-Item -ItemType Directory -Path ([IO.Path]::Combine($forgeScratch, 'segments'))).FullName
   $forge_list = [IO.Path]::Combine($forgeDir, 'video.ffconcat')
+  $forgeSourceHash = (Get-ForgeHash ${psQuote(task.input)}).Substring(0,24)
+  $forgeToolHash = (Get-ForgeHash (Get-Command -CommandType Application ${psQuote(video.executable)} | Select-Object -First 1).Source).Substring(0,24)
+  $forgeCache = [IO.Path]::Combine($forgeParent, ".forge-parts-${task.segmentKey}-$forgeSourceHash-$forgeToolHash")
+  $forgeCacheInfo = [IO.Directory]::CreateDirectory($forgeCache)
+  if ($forgeCacheInfo.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Invalid checkpoint directory.' }
+  $forgeUsed = New-Object 'System.Collections.Generic.List[string]'
+  $forgeSaved = @(Get-ChildItem -LiteralPath $forgeCache -File -Force | Where-Object { !($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })
   $forgeText = New-Object Text.StringBuilder
   [void]$forgeText.AppendLine('ffconcat version 1.0')
   $forgePerPart = ${preset.视频参数_分段分钟 * 60}.0 * $forge_timescale / $forgeDen
@@ -60,14 +78,30 @@ export function windowsSegments(task: PlannedTask, preset: Preset, invoke: Invok
     $forgeName = "$forgeIndex.mp4"
     $forge_part = [IO.Path]::Combine($forgeDir, $forgeName)
     $forge_seek = [Math]::Max(0.0, ($forgeFirst - 0.5) * $forgeDen / $forge_timescale).ToString('F6', $forgeCulture)
-    ${invoke(video)}
+    $forgeHit = $null
+    foreach ($saved in $forgeSaved) {
+      if ($saved.Name -cmatch "^$forgeIndex-([a-f0-9]{64})[.]mp4$" -and (Get-ForgeHash $saved.FullName) -ceq $Matches[1]) {
+        New-ForgeLink $saved.FullName $forge_part
+        $forgeHit = $saved.FullName
+        Write-Host "Reusing segment $forgeIndex"
+        break
+      }
+    }
+    if (!$forgeHit) { ${invoke(video)} }
     $forgeHeader = Test-ForgePart ${probe} $forge_part $forge_frames $forge_timescale $forgeDen $forgeHeader
+    if (!$forgeHit) {
+      $candidate = [IO.Path]::Combine($forgeCache, "$forgeIndex-$(Get-ForgeHash $forge_part).mp4")
+      if (![IO.File]::Exists($candidate)) { New-ForgeLink $forge_part $candidate; $forgeHit = $candidate }
+    }
+    if ($forgeHit) { $forgeUsed.Add($forgeHit) }
     $forgeLength = [Math]::Round($forgeLast * $forgeDen / $forge_timescale, 6) - [Math]::Round($forgeFirst * $forgeDen / $forge_timescale, 6)
     [void]$forgeText.AppendLine("file $forgeName").AppendLine('duration ' + $forgeLength.ToString('F6', $forgeCulture))
     $forgeFirst = $forgeLast
   }
   [IO.File]::WriteAllText($forge_list, $forgeText.ToString(), [Text.UTF8Encoding]::new($false))
-  ${invoke(merge)}`;
+  ${invoke(merge)}
+  foreach ($saved in $forgeUsed) { Remove-Item -LiteralPath $saved -Force -ErrorAction SilentlyContinue }
+  try { [IO.Directory]::Delete($forgeCache, $false) } catch [IO.IOException] {}`;
   if (!task.shortInput) { return encode; }
   return `$forgeDuration = & ${probe} ${task.stages[0].args.map(psQuote).join(' ')}
 if ($LASTEXITCODE -ne 0) { throw 'Duration probe failed.' }
@@ -120,26 +154,62 @@ forge_verify_part() {
     }' "$5"
 }`;
 
-export function posixSegments(task: PlannedTask, preset: Preset, invoke: Invoke): string {
+export function posixSegments(task: PlannedTask, preset: Preset, invoke: Invoke, macos: boolean): string {
+  const hash = macos ? 'shasum -a 256' : 'sha256sum';
   const [scan, video, merge] = task.stages.slice(-3);
   const probe = posixQuote(scan.executable);
-  const encode = String.raw`
+  const encode = `
   forge_dir="$forge_scratch/segments"
   mkdir -- "$forge_dir" || exit 1
   forge_list="$forge_dir/video.ffconcat"
   ${probe} ${scan.args.map(posixQuote).join(' ')} > "$forge_dir/probe" || exit 1
   forge_timeline ${preset.视频参数_分段分钟 * 60} "$forge_dir/probe" > "$forge_dir/parts" || exit 1
-  printf '%s\n' 'ffconcat version 1.0' > "$forge_list" || exit 1
+  forge_hash() {
+    local result
+    result=$(${hash} < "$1") || return 1
+    printf '%s' "$result" | cut -c 1-64
+  }
+  forge_exe=$(command -v ${posixQuote(video.executable)}) || exit 1
+  forge_source_hash=$(forge_hash ${posixQuote(task.input)}) || exit 1
+  forge_tool_hash=$(forge_hash "$forge_exe") || exit 1
+  forge_cache="$(dirname -- "$forge_output")/.forge-parts-${task.segmentKey}-$(printf '%s' "$forge_source_hash" | cut -c 1-24)-$(printf '%s' "$forge_tool_hash" | cut -c 1-24)"
+  [ ! -L "$forge_cache" ] && mkdir -p -- "$forge_cache" || exit 1
+  forge_used=()
+  if [ -n "\${ZSH_VERSION:-}" ]; then unsetopt nomatch; fi
+  printf '%s\\n' 'ffconcat version 1.0' > "$forge_list" || exit 1
   forge_header=
   while read -r forge_index forge_seek forge_frames forge_timescale forge_den forge_length <&3; do
     forge_part="$forge_dir/$forge_index.mp4"
     forge_rate="$forge_timescale/$forge_den"
-    ${invoke(video)}
+    forge_hit=
+    for saved in "$forge_cache/$forge_index-"*.mp4; do
+      [ -f "$saved" ] && [ ! -L "$saved" ] || continue
+      saved_hash=$(forge_hash "$saved") || exit 1
+      [ "$saved" = "$forge_cache/$forge_index-$saved_hash.mp4" ] || continue
+      link -- "$saved" "$forge_part" || exit 1
+      forge_hit=$saved
+      printf 'Reusing segment %s\\n' "$forge_index"
+      break
+    done
+    if [ -z "$forge_hit" ]; then
+      ${invoke(video)}
+    fi
     ${probe} ${verify} "$forge_part" > "$forge_dir/check" || exit 1
     forge_header=$(forge_verify_part "$forge_frames" "$forge_timescale" "$forge_den" "$forge_header" "$forge_dir/check") || exit 1
-    printf 'file %s.mp4\nduration %s\n' "$forge_index" "$forge_length" >> "$forge_list" || exit 1
+    if [ -z "$forge_hit" ]; then
+      saved_hash=$(forge_hash "$forge_part") || exit 1
+      candidate="$forge_cache/$forge_index-$saved_hash.mp4"
+      if [ ! -e "$candidate" ] && [ ! -L "$candidate" ]; then
+        link -- "$forge_part" "$candidate" || exit 1
+        forge_hit=$candidate
+      fi
+    fi
+    if [ -n "$forge_hit" ]; then forge_used+=("$forge_hit"); fi
+    printf 'file %s.mp4\\nduration %s\\n' "$forge_index" "$forge_length" >> "$forge_list" || exit 1
   done 3< "$forge_dir/parts" || exit 1
-  ${invoke(merge)}`;
+  ${invoke(merge)}
+  for saved in "\${forge_used[@]}"; do rm -f -- "$saved"; done
+  rmdir -- "$forge_cache" 2>/dev/null || true`;
   if (!task.shortInput) { return encode; }
   return `forge_duration=$(${probe} ${task.stages[0].args.map(posixQuote).join(' ')}) || exit 1
 if LC_ALL=C awk -v d="$forge_duration" 'BEGIN { exit !(d+0>0 && d+0<${preset.视频参数_分段最低分钟 * 60}) }'; then

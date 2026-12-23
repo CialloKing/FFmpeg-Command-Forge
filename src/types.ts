@@ -32,6 +32,7 @@ export interface CommandStage {
 }
 export interface PlannedTask {
   id: string; input: string; output: string; directory: string; stages: CommandStage[];
+  segmentKey?: string;
   shortInput?: CommandStage;
   assets: { path: string; content: string }[]; preserve: { creation: boolean; modification: boolean; access: boolean };
   naming: number; candidateStem: string; extension: string;

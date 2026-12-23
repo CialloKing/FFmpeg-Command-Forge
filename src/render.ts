@@ -26,7 +26,7 @@ function* windowsStatements(plan: CommandPlan, legacy: boolean, t: Translate): G
   const lines = ["$ErrorActionPreference = 'Stop'"];
   if (plan.context.cwd) { lines.push(`Set-Location -LiteralPath ${psQuote(plan.context.cwd)}`); }
   lines.push(...(yield* windowsPreflightParts(plan, t)));
-  if (plan.tasks.some(task => task.stages[0]?.kind === 'probe')) { lines.push(windowsSegmentHelpers); }
+  if (plan.tasks.some(task => task.segmentKey)) { lines.push(windowsSegmentHelpers); }
   if (plan.tasks.some(task => task.stagedOutput || task.stages.some(stage => stage.passlogArg !== undefined))) {
     lines.push("function New-ForgeScratch($parent) { $name = '.forge-' + [guid]::NewGuid().ToString('N'); (New-Item -ItemType Directory -Path ([IO.Path]::Combine($parent,$name))).FullName }");
   }
@@ -75,7 +75,7 @@ function* windowsStatements(plan: CommandPlan, legacy: boolean, t: Translate): G
       }
       return `$PSNativeCommandArgumentPassing = 'Standard'; & ${psQuote(stage.executable)} ${args.join(' ')}; if ($LASTEXITCODE -ne 0) { throw (${psQuote(t('进程失败：'))} + $LASTEXITCODE) }`;
     };
-    if (task.stages[0]?.kind === 'probe') { body.push(windowsSegments(task, plan.preset, invoke)); }
+    if (task.segmentKey) { body.push(windowsSegments(task, plan.preset, invoke)); }
     else { body.push(...task.stages.map(invoke)); }
     if (usesOutput && Object.values(task.preserve).some(Boolean)) {
       body.push(`$forgeSource = Get-Item -LiteralPath ${psQuote(task.input)}; $forgeTarget = Get-Item -LiteralPath ${task.stagedOutput ? '$forgeStaged' : '$forgeOutput'}`);
@@ -104,7 +104,7 @@ function* posixScript(plan: CommandPlan, t: Translate): Generator<void, string> 
   const fail = ' || { forge_exit_code=$?; exit "$forge_exit_code"; }';
   if (plan.context.cwd) { lines.push(`cd -- ${posixQuote(plan.context.cwd)}${fail}`); }
   lines.push(...(yield* posixPreflightParts(plan, t)));
-  if (plan.tasks.some(task => task.stages[0]?.kind === 'probe')) { lines.push(posixSegmentHelpers); }
+  if (plan.tasks.some(task => task.segmentKey)) { lines.push(posixSegmentHelpers); }
   if (plan.tasks.some(task => task.stagedOutput)) {
     const replace = plan.context.platform === 'macos'
       ? '  /usr/bin/perl -e \'rename($ARGV[0],$ARGV[1]) or die "$!\\n"\' -- "$1" "$2"'
@@ -156,7 +156,7 @@ function* posixScript(plan: CommandPlan, t: Translate): Generator<void, string> 
       }).join(' ');
       return `${posixQuote(stage.executable)} ${argv}${fail}`;
     };
-    if (task.stages[0]?.kind === 'probe') { lines.push(posixSegments(task, plan.preset, invoke)); }
+    if (task.segmentKey) { lines.push(posixSegments(task, plan.preset, invoke, plan.context.platform === 'macos')); }
     else { lines.push(...task.stages.map(invoke)); }
     if (usesOutput && (task.preserve.modification || task.preserve.access)) { lines.push(`touch ${task.preserve.modification && task.preserve.access ? '' : task.preserve.modification ? '-m ' : '-a '}-r ${posixQuote(task.input)} "${task.stagedOutput ? '$forge_staged' : '$forge_output'}"${fail}`); }
     if (task.stagedOutput) {

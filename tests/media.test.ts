@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildPlan, defaultContext } from '../src/plan';
 import { importPreset } from '../src/preset';
@@ -28,6 +28,28 @@ function execute(plan: CommandPlan, dir: string, expectedFailure = false): void 
     assert.match(result.stdout + result.stderr, /batch/);
   } else { run(exe, args); }
 }
+test('分段合并失败后复用已校验片段，完成后清理断点', async () => {
+  mkdirSync('.cache', { recursive: true });
+  const dir = mkdtempSync(path.resolve('.cache/parts-')), input = path.join(dir, 'source.mp4'), output = path.join(dir, 'final.mp4');
+  run('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=64x48:r=5', '-t', '61', '-c:v', 'libx264', input]);
+  const c = defaultContext(); c.inputs = [{ id: 'test', path: input, output }];
+  c.platform = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'macos' : 'linux';
+  c.shell = c.platform === 'windows' ? 'powershell5' : c.platform === 'macos' ? 'zsh' : 'bash';
+  const encode = async (audio: string) => {
+    const plan = await buildPlan(importPreset({ 视频参数_分段分钟: 1, 视频参数_编码器_具体编码: 'libx264', 自定义参数_音频参数: audio }), c);
+    assert.equal(plan.status, 'ready', JSON.stringify(plan.issues));
+    const { name, content } = renderPlan(plan).download, script = path.join(dir, name);
+    writeFileSync(script, content);
+    return c.shell === 'powershell5' ? run('powershell.exe', ['-NoProfile', '-File', script]) : run(c.shell, [script]);
+  };
+  // 仅在合并时注入无效参数，模拟视频已编码但成品失败。
+  await assert.rejects(encode('-forge_invalid 1'), /forge_invalid/);
+  assert.ok(!existsSync(output));
+  assert.match(await encode(''), /Reusing segment 2/);
+  assert.equal(run('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', output]).trim(), '305');
+  assert.ok(!readdirSync(dir).some(file => file.startsWith('.forge-')));
+});
+
 test('实际媒体验证三类 Windows 脚本、两遍编码、命名及文件时间', { skip: process.platform !== 'win32' }, async () => {
   mkdirSync('.cache', { recursive: true }); const dir = mkdtempSync(path.resolve('.cache/media-')), input = path.join(dir, 'input 中文 & ! %.mkv');
   run('ffmpeg', ['-hide_banner', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x90:rate=10', '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=44100', '-t', '2', '-c:v', 'libx264', '-c:a', 'aac', input]);

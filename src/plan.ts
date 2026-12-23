@@ -111,9 +111,12 @@ function uniqueOutput(base: string, ext: string, mode: number, used: Set<string>
   }
   used.add(key(candidate)); return candidate;
 }
+async function digest(text: string, bytes: number): Promise<string> {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(hash).slice(0, bytes)].map(n => n.toString(16).padStart(2, '0')).join('');
+}
 async function passlog(input: string, output: string, c: ExecutionContext): Promise<string> {
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input + '|' + output));
-  const token = [...new Uint8Array(hash).slice(0, 6)].map(n => n.toString(16).padStart(2, '0')).join('');
+  const token = await digest(input + '|' + output, 6);
   return join(dirname(input, pathStyle(c.platform)) || c.cwd || '.', `3fui-v6-passlog-${(stem(input, pathStyle(c.platform)) || 'input').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')}-${token}`, c.platform === 'windows' ? input : 'posix');
 }
 export async function buildPlan(doc: PresetDocument, context: ExecutionContext, t: Translate = sourceText, allowOverwrite = false, options: WorkOptions = {}): Promise<CommandPlan> {
@@ -287,7 +290,7 @@ export async function buildPlan(doc: PresetDocument, context: ExecutionContext, 
       }
     }
     const stages = segmented ? segmentProbes(input, task.id, c.ffprobe, a.视频参数_分段最低分钟, t) : [];
-    let shortInput: CommandStage | undefined;
+    let shortInput: CommandStage | undefined, segmentKey: string | undefined;
     const log = phases[0] === 'pass1' ? await passlog(input, output, c) : '';
     const appendCustom = (args: string[], text: string) => { args.push(...(parsed.get(text) ?? [])); };
     let streams: StreamSummary | undefined;
@@ -356,6 +359,8 @@ export async function buildPlan(doc: PresetDocument, context: ExecutionContext, 
       const name = phase === 'segment' ? t('视频分段') : phase === 'merge' ? t('合并视频并处理音频') :
         phase === 'pass1' ? t('两遍编码 · 第一遍') : phase === 'pass2' ? t('两遍编码 · 第二遍') : t('执行转码');
       const stage = { name, kind: phase, executable: c.ffmpeg, args, graph: graph.replaceAll(outputMarker, () => output), maps, taskId: task.id, outputArgs, overwriteArg, mediaOutputArg, assetArg, passlogArg, segmentArgs };
+      // 只复用同一任务、同一分段算法与视频参数的片段。运行时再核对原片和编码程序。
+      if (phase === 'segment') { segmentKey = await digest(JSON.stringify([1, task.id, a.视频参数_分段分钟, stage.executable, args]), 16); }
       if (segmented && phase === 'single') { shortInput = stage; }
       else { stages.push(stage); }
     }
@@ -368,7 +373,7 @@ export async function buildPlan(doc: PresetDocument, context: ExecutionContext, 
         if (index !== stage.assetArg && stage.segmentArgs?.[index] !== 'list') { reads.push(resolvePath(stage.args[index], c)); }
       }
     }
-    tasks.push({ id: task.id, input, output, directory: dirname(output, style), stages, shortInput, assets, preserve: { creation: a.输出命名_保留创建时间, modification: a.输出命名_保留修改时间, access: a.输出命名_保留访问时间 }, naming, candidateStem, extension: suffix, managedOutput: managed && localFile(output), stagedOutput, reads: [...new Set(reads)], opaqueReads, streams });
+    tasks.push({ id: task.id, input, output, directory: dirname(output, style), stages, segmentKey, shortInput, assets, preserve: { creation: a.输出命名_保留创建时间, modification: a.输出命名_保留修改时间, access: a.输出命名_保留访问时间 }, naming, candidateStem, extension: suffix, managedOutput: managed && localFile(output), stagedOutput, reads: [...new Set(reads)], opaqueReads, streams });
   }
   const allReads = new Map(tasks.flatMap((task, index) => (task.reads ?? []).filter(localFile).map(path => [key(path), index + 1] as const)));
   for (const [index, task] of tasks.entries()) {
