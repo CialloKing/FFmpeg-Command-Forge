@@ -9,9 +9,11 @@ export const selector = (s: string, type: string) => { const parts = s.replace(/
 
 const streamCodes = new Map([['video', 'v'], ['audio', 'a'], ['subtitle', 's'], ['attachment', 't'], ['data', 'd']]);
 
-export function summarizeStreams(args: string[], unknown: boolean, subtitleInputs?: ReadonlySet<number>, probe?: ProbeData): StreamSummary {
+export function summarizeStreams(args: string[], unknown: boolean, subtitleInputs?: ReadonlySet<number>, probe?: ProbeData, merge = false): StreamSummary {
   if (unknown) { return { v: 'unknown', a: 'unknown', s: 'unknown' }; }
   const maps = args.flatMap((value, i) => value === '-map' ? [args[i + 1]] : []);
+  // 合并时的视频来自原片第一路，摘要仍可使用原片的探测信息。
+  if (merge) { maps[0] = '0:v:0'; }
   const source = probe?.streams?.every(stream => typeof stream.codec_type === 'string') ? probe.streams : undefined;
   const kind = (stream: Record<string, unknown>) => streamCodes.get(String(stream.codec_type)) ?? '';
   const sourceAudio = source?.some(stream => kind(stream) === 'a');
@@ -81,7 +83,7 @@ function trimFilter(a: Preset, audio: boolean): string {
   if (a.剪辑区间_方法 === 6) { const expression = start && end ? `lt(t,${start})+gte(t,${end})` : start ? `lt(t,${start})` : `gte(t,${end})`; return audio ? `aselect='${expression}',asetpts=N/SR/TB` : `select='${expression}',setpts=N/FRAME_RATE/TB`; }
   return `${audio ? 'atrim' : 'trim'}=${[start ? 'start=' + start : '', end ? 'end=' + end : ''].filter(Boolean).join(':')},${audio ? 'asetpts' : 'setpts'}=PTS-STARTPTS`;
 }
-export function buildGraph(a: Preset, input: string, output: string, firstPass = false, external?: string, outputReference = output, style: PathStyle = 'windows'): GraphResult {
+export function buildGraph(a: Preset, input: string, output: string, firstPass = false, external?: string, outputReference = output, style: PathStyle = 'windows', merge = false): GraphResult {
   const graph: string[] = [], maps: string[][] = [], kept: string[][] = [], outputFilters: string[][] = [];
   const r: GraphResult = { graph: '', maps: [], outputFilters: [], video: [], audio: [], videoCount: 0, audioCount: 0, subtitleCount: 0, requestVideo: false, requestAudio: false, videoFiltered: false, audioFiltered: false };
   const linear = (chain: string[], from: string, out: string, prefix: string) => { let current = from; chain.forEach((f, i) => { const next = i === chain.length - 1 ? out : prefix + 'step' + i; graph.push(`[${current}]${f}[${next}]`); current = next; }); };
@@ -97,6 +99,12 @@ export function buildGraph(a: Preset, input: string, output: string, firstPass =
   const mapLabels = (labels: string[], type: string, enc: string[]) => { if (!labels.length) { enc.push(type + ':0'); } else { [...new Set(labels)].forEach((label, i) => { maps.push(['-map', `[${label}]?`]); enc.push(type + ':' + i); }); } };
   for (const type of ['v', 'a'] as const) {
     if (type === 'a' && firstPass) { continue; }
+    if (type === 'v' && merge) {
+      // 原片始终是输入 0，清单排在章节、字幕和封面之后，编号由调用者填入。
+      maps.push(['-map', '<分段输入>:v:0']);
+      r.requestVideo = true; r.videoCount = 1;
+      continue;
+    }
     const isAudio = type === 'a', label = isAudio ? '音频' : '视频', codec = isAudio ? audioCodec(a) : videoCodec(a), extra = isAudio ? audioExtra(a) : videoExtra(a);
     const streams = streamList(a[`流控制_将${label}参数应用于指定流`], type);
     const chain: string[] = a.滤镜排序系统.filter((x: Preset) => x.滤镜目标流类型 === (isAudio ? 2 : 1)).map((x: Preset) => clean(x.是自定义滤镜 || [101, 102].includes(x.滤镜标识符) ? substitute(x.自定义滤镜内容, input, outputReference, style) : filterFragment(a, x.滤镜标识符, input, outputReference, external, style))).filter(Boolean);

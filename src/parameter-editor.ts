@@ -27,6 +27,8 @@ export function createParameterEditor(options: ParameterEditorOptions) {
     视频参数_编码器_具体编码: '-c:v', 视频参数_编码器_编码预设: '-preset', 视频参数_帧速率: '-r', 视频参数_帧速率模式: '-fps_mode', 视频参数_分辨率: 'scale / scale_cuda', 视频参数_分辨率_裁剪滤镜参数: 'crop', 视频参数_比特率_基础: '-b:v', 视频参数_比特率_最低值: '-minrate', 视频参数_比特率_最高值: '-maxrate', 视频参数_比特率_缓冲区: '-bufsize', 视频参数_色彩管理_像素格式: '-pix_fmt',
     音频参数_编码器_代号: '-c:a · 使用 3FUI 私有 ID', 音频参数_比特率: '-b:a', 音频参数_采样率: '-ar', 音频参数_位深度: '-sample_fmt', 解码参数_解码器: '-hwaccel', 解码参数_解码数据格式: '-hwaccel_output_format', 剪辑区间_入点: '-ss / trim · 建议使用 00:00:10 或 10', 剪辑区间_出点: '-to / trim · 建议使用 00:00:20 或 20',
     输出_自动命名选项: '自动命名与冲突处理包含在完整脚本中',
+    视频参数_分段分钟: '按恒定帧率分段编码视频，在合并时处理音频。请运行完整脚本。',
+    视频参数_分段最低分钟: '短于该时长的输入使用普通单次编码',
     输出_MP4索引前置: '-movflags +faststart · 预设输出容器设为 .mp4 时生效',
     视频参数_编码器_图片编码器质量值: 'GIF 循环次数（-loop）：-1 不循环，0 无限循环，留空使用 FFmpeg 默认值',
     自定义参数_完全自己写: '覆盖自动生成的 FFmpeg 参数；按原版 Windows 参数语法解析，不执行 Shell 代码'
@@ -112,6 +114,12 @@ export function createParameterEditor(options: ParameterEditorOptions) {
       const name = typeof value === 'number' ? Object.keys(spec.values!).find(k => spec.values![k] === value) || String(value) : String(value);
       const options: Choice[] = Object.keys(spec.values!).map(k => [k, optionLabel(readLocale(), k)]); if (!Object.hasOwn(spec.values!, name)) { options.unshift([name, t('未知：{0}', name)]); }
       input = choiceInput(options, name, v => edit(path, v));
+    } else if (key === '视频参数_分段分钟' || key === '视频参数_分段最低分钟') {
+      const minimum = key === '视频参数_分段最低分钟';
+      const choices = minimum ? data.segments.minimum : data.segments.minutes;
+      const options: Choice[] = choices.map(n => [String(n), n ? t('{0} 分钟', n) : minimum ? t('任何长度') : t('关闭分段编码')]);
+      if (!choices.includes(value)) { options.unshift([String(value), t('未知：{0}', value)]); }
+      input = choiceInput(options, String(value), v => edit(path, Number(v)));
     } else if (key === '音频参数_编码器_代号') {
       const current = String(value ?? '');
       const knownId = data.audio.find(codec => codec.私有ID.toLowerCase() === current.toLowerCase())?.私有ID;

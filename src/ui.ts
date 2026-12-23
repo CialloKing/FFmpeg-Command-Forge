@@ -563,8 +563,9 @@ function renderOutput(): void {
     setPreviewText(text); $('#command').classList.toggle('unwrapped', !wrap);
     $('#wrap-preview').setAttribute('aria-pressed', String(wrap));
     const fallback = previewTab === 'script' && !rendered.copyable;
-    $('#terminal-title').textContent = (ready ? '' : 'PREVIEW · ') + (fallback ? 'POWERSHELL 5.1' : t(labels[state.context.shell]).toUpperCase());
-    $<HTMLButtonElement>('#copy-preview').disabled = fallback || !!state.mappingErrors.length;
+    const template = !!plan.preset.视频参数_分段分钟 && (previewTab === 'commands' || previewTab === 'stages');
+    $('#terminal-title').textContent = (ready && !template ? '' : 'PREVIEW · ') + (fallback ? 'POWERSHELL 5.1' : t(labels[state.context.shell]).toUpperCase());
+    $<HTMLButtonElement>('#copy-preview').disabled = fallback || template || !!state.mappingErrors.length;
   };
   $('#wrap-preview').onclick = () => { previewWrap = $('#wrap-preview').getAttribute('aria-pressed') !== 'true'; updatePreview(); };
   const labelsByTab: [PreviewTab, string][] = [['commands', t('命令')], ['stages', t('阶段')], ['graph', t('滤镜图')], ['args', t('参数')], ['script', t('完整脚本')]];

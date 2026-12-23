@@ -3,7 +3,8 @@ import { contextTarget, fieldPathText, issueKey, presetTarget } from './diagnost
 import { clone, data } from './preset';
 import { normalizeOrder, subtitleCandidates } from './filters';
 import { buildGraph, summarizeStreams } from './graph';
-import { audioCodec, encode, twoPass, videoCodec } from './codecs';
+import { segmentConflict, segmentProbes, segmentVideo } from './segments';
+import { audioCodec, encode, encodeVideo, twoPass, videoCodec } from './codecs';
 import { extraOutputs } from './extra';
 import { add, argumentReads, presetArguments } from './arguments';
 import { dirname, extension, filename, filterOptionValue, filterPath, formatSeconds, isAbsolute, isPlaceholder, isPresetPathField, isProtocol, join, pathKey, pathStyle, relativeSubdirectory, seconds, splitTrailingSerial, stem, windowsAbsolute, withoutExtension } from './paths';
@@ -166,7 +167,18 @@ export async function buildPlan(doc: PresetDocument, context: ExecutionContext, 
   }
   normalizeOrder(a);
   const custom = a.自定义参数_完全自己写.trim();
-  const phases = custom || !twoPass(a) ? ['single'] as const : ['pass1', 'pass2'] as const;
+  const conflict = segmentConflict(a, t);
+  if (conflict) { problem('error', conflict, '视频参数_分段分钟'); }
+  const segmented = !!a.视频参数_分段分钟 && !conflict;
+  if (segmented) {
+    if (!c.ffprobe.trim()) { problem('missing', t('分段编码需要 ffprobe 程序路径'), contextTarget(['ffprobe'])); }
+    if (c.ffprobe.includes('\0')) { problem('error', t('参数和程序路径不能包含 NUL 字符'), contextTarget(['ffprobe'])); }
+    problem('info', t('命令视图显示分段模板。请运行完整脚本，以检查恒定帧率、逐段编码并合并。'), '视频参数_分段分钟');
+  }
+  const phases: CommandStage['kind'][] = segmented ? ['segment', 'merge'] : custom || !twoPass(a) ? ['single'] : ['pass1', 'pass2'];
+  if (segmented && a.视频参数_分段最低分钟) { phases.push('single'); }
+  const decode: string[] = [];
+  for (const [name, value] of [['-hwaccel', a.解码参数_解码器], ['-threads', a.解码参数_CPU解码线程数], ['-hwaccel_output_format', a.解码参数_解码数据格式], [a.解码参数_指定硬件的参数名, a.解码参数_指定硬件的参数]]) { add(decode, name, value); }
   const mp4FastStart = a.输出_MP4索引前置 && a.输出容器.trim().toLowerCase() === '.mp4';
   const customArguments = ['开头参数', '之前参数', '之后参数', '最后参数', '视频参数', '音频参数'].some(name => a['自定义参数_' + name].trim());
   const managed = !custom && a.输出_输出文件参数使用方法 === 0;
@@ -274,35 +286,49 @@ export async function buildPlan(doc: PresetDocument, context: ExecutionContext, 
         if (mainInput === input) { mainInput = scriptPath; vapour = kind === 'VapourSynth'; }
       }
     }
-    const stages: CommandStage[] = [];
-    const log = phases.length === 2 ? await passlog(input, output, c) : '';
+    const stages = segmented ? segmentProbes(input, task.id, c.ffprobe, a.视频参数_分段最低分钟, t) : [];
+    let shortInput: CommandStage | undefined;
+    const log = phases[0] === 'pass1' ? await passlog(input, output, c) : '';
     const appendCustom = (args: string[], text: string) => { args.push(...(parsed.get(text) ?? [])); };
     let streams: StreamSummary | undefined;
     for (const phase of phases) {
-      const args: string[] = [];
+      let args: string[] = [], segmentArgs: CommandStage['segmentArgs'];
       let graph = '', maps: string[] = [], overwriteArg: number | undefined;
       let assetArg: number | undefined, mediaOutputArg: number | undefined, passlogArg: number | undefined;
       if (custom) {
         appendCustom(args, custom);
         streams = summarizeStreams(args, true);
       }
+      else if (phase === 'segment') {
+        const g = buildGraph(a, input, output, true, external, outputMarker, style);
+        const video = encodeVideo(a, g, phase, false, appendCustom);
+        ({ args, segmentArgs } = segmentVideo(input, decode, g.outputFilters[1], video));
+        maps = ['-map', '0:v:0']; overwriteArg = 1;
+      }
       else {
-        const clipping = clip(a, duration), g = buildGraph(a, input, output, phase === 'pass1', external, outputMarker, style), extra = phase === 'pass1' ? { inputs: [], outputs: [] } : extraOutputs(a, g, input, output, sidecars, outputMarker, style);
+        const clipping = clip(a, duration), g = buildGraph(a, input, output, phase === 'pass1', external, outputMarker, style, phase === 'merge');
+        const extra = phase === 'pass1' ? { inputs: [], outputs: [] } : extraOutputs(a, g, input, output, sidecars, outputMarker, style);
         appendCustom(args, a.自定义参数_开头参数);
         args.push('-hide_banner');
         if (managed && phase !== 'pass1') { overwriteArg = args.length; }
         args.push(overwriteArg === undefined ? '-y' : '-n', ...clipping.before);
-        for (const [name, value] of [['-hwaccel', a.解码参数_解码器], ['-threads', a.解码参数_CPU解码线程数], ['-hwaccel_output_format', a.解码参数_解码数据格式], [a.解码参数_指定硬件的参数名, a.解码参数_指定硬件的参数]]) { add(args, name, value); }
+        args.push(...decode);
         if (vapour) { add(args, '-f', 'vapoursynth'); }
         if (assets.length) { assetArg = args.length + 1; }
         add(args, '-i', mainInput);
         appendCustom(args, a.自定义参数_之前参数);
         args.push(...extra.inputs, ...clipping.after);
+        if (phase === 'merge') {
+          const index = 1 + extra.inputs.filter(arg => arg === '-i').length;
+          g.maps[1] = String(index) + ':v:0';
+          args.push('-f', 'concat', '-safe', '0', '-i', '<分段清单>.ffconcat');
+          segmentArgs = { [args.length - 1]: 'list' };
+        }
         if (g.graph) { add(args, '-filter_complex', g.graph); }
         const discard = phase === 'pass1' || a.输出_输出文件参数使用方法 === 2;
         const gifOutput = !discard && (!managed || actualExt === '.gif');
         args.push(...g.maps, ...g.outputFilters, ...encode(a, g, phase, log, gifOutput, appendCustom));
-        if (phase !== 'single') { passlogArg = args.length - 1; }
+        if (phase === 'pass1' || phase === 'pass2') { passlogArg = args.length - 1; }
         if (phase === 'pass1') { args.push('-an'); }
         args.push(...extra.outputs);
         // Forge 允许逐项改写输出后缀，防止给覆盖成其他容器的任务传入 MP4 参数。
@@ -313,7 +339,7 @@ export async function buildPlan(doc: PresetDocument, context: ExecutionContext, 
         appendCustom(args, a.自定义参数_最后参数);
         graph = g.graph; maps = g.maps;
         if (!discard) {
-          streams = summarizeStreams(args, !!graph || customArguments || !managed, 'subtitleInputs' in extra ? extra.subtitleInputs : undefined, assets.length ? undefined : probe);
+          streams = summarizeStreams(args, !!graph || customArguments || !managed, 'subtitleInputs' in extra ? extra.subtitleInputs : undefined, assets.length ? undefined : probe, phase === 'merge');
         }
       }
       const outputArgs: Record<number, string[]> = {};
@@ -321,23 +347,28 @@ export async function buildPlan(doc: PresetDocument, context: ExecutionContext, 
         if (!args[i].includes(outputMarker)) { continue; }
         const parts = args[i].split(outputMarker);
         outputArgs[i] = parts;
-        args[i] = parts.join(output);
+        args[i] = parts.join(phase === 'segment' ? '<分段>.mp4' : output);
       }
       if (overwriteArg !== undefined && args.some((arg, i) => arg === '-y' && i !== overwriteArg)) { problem('error', t('请移除附加参数中的 -y，并使用本次任务的覆盖设置。'), presetTarget([['开头参数', '之前参数', '之后参数', '最后参数', '视频参数', '音频参数'].map(name => '自定义参数_' + name).find(field => parsed.get(a[field])?.includes('-y')) ?? '自定义参数_完全自己写'])); }
       if (c.platform !== 'windows' && args.some(p => /^[A-Za-z]:[\\/]/.test(p))) { problem('missing', t('命令中的资源仍有 Windows 路径，请显式映射到目标系统'), contextTarget(['pathMappings'])); }
       if (args.some(p => /<(?:输入文件|输出文件|媒体总时长|InputFile[^>]*|OutputFile|字幕文件[^>]*)>/.test(p))) { problem('missing', t('{0}：命令仍有未解析的占位符', filename(input, style)), contextTarget([], task.id)); }
       if (args.some(p => p.includes('\0')) || c.ffmpeg.includes('\0')) { problem('error', t('参数和程序路径不能包含 NUL 字符'), contextTarget(c.ffmpeg.includes('\0') ? ['ffmpeg'] : [], c.ffmpeg.includes('\0') ? undefined : task.id)); }
-      stages.push({ name: phase === 'pass1' ? t('两遍编码 · 第一遍') : phase === 'pass2' ? t('两遍编码 · 第二遍') : t('执行转码'), kind: phase, executable: c.ffmpeg, args, graph: graph.replaceAll(outputMarker, () => output), maps, taskId: task.id, outputArgs, overwriteArg, mediaOutputArg, assetArg, passlogArg });
+      const name = phase === 'segment' ? t('视频分段') : phase === 'merge' ? t('合并视频并处理音频') :
+        phase === 'pass1' ? t('两遍编码 · 第一遍') : phase === 'pass2' ? t('两遍编码 · 第二遍') : t('执行转码');
+      const stage = { name, kind: phase, executable: c.ffmpeg, args, graph: graph.replaceAll(outputMarker, () => output), maps, taskId: task.id, outputArgs, overwriteArg, mediaOutputArg, assetArg, passlogArg, segmentArgs };
+      if (segmented && phase === 'single') { shortInput = stage; }
+      else { stages.push(stage); }
     }
     const stagedOutput = managed && localFile(output) && !/%(?:0?\d+)?d/.test(output) && !/\.(?:m3u8?|mpd|ism[l]?|f4m)$/i.test(output)
       && !stages.some(stage => stage.args.some((arg, i, args) => arg === '-f' && /^(?:hls|dash|(?:s|stream_)?segment|tee|fifo|image2pipe|smoothstreaming|webm_chunk|hds)$/i.test(args[i + 1])));
+    if (segmented && (!stagedOutput || !localFile(input))) { problem('error', t('分段编码需要本地输入文件和单个输出文件'), contextTarget(['path'], task.id)); }
     if (managed && !stagedOutput) { problem('info', t('序列或分段输出的衍生文件需自行检查，完整脚本不会授权覆盖。'), contextTarget(['output'], task.id)); }
     for (const stage of stages) {
       for (const index of argumentReads(stage.args).indices) {
-        if (index !== stage.assetArg) { reads.push(resolvePath(stage.args[index], c)); }
+        if (index !== stage.assetArg && stage.segmentArgs?.[index] !== 'list') { reads.push(resolvePath(stage.args[index], c)); }
       }
     }
-    tasks.push({ id: task.id, input, output, directory: dirname(output, style), stages, assets, preserve: { creation: a.输出命名_保留创建时间, modification: a.输出命名_保留修改时间, access: a.输出命名_保留访问时间 }, naming, candidateStem, extension: suffix, managedOutput: managed && localFile(output), stagedOutput, reads: [...new Set(reads)], opaqueReads, streams });
+    tasks.push({ id: task.id, input, output, directory: dirname(output, style), stages, shortInput, assets, preserve: { creation: a.输出命名_保留创建时间, modification: a.输出命名_保留修改时间, access: a.输出命名_保留访问时间 }, naming, candidateStem, extension: suffix, managedOutput: managed && localFile(output), stagedOutput, reads: [...new Set(reads)], opaqueReads, streams });
   }
   const allReads = new Map(tasks.flatMap((task, index) => (task.reads ?? []).filter(localFile).map(path => [key(path), index + 1] as const)));
   for (const [index, task] of tasks.entries()) {

@@ -3,7 +3,7 @@ import type { FieldPath, Issue, Preset, PresetDocument, Schema } from './types';
 import { fieldPathText, presetTarget } from './diagnostics';
 import { sourceText, type Translate } from './i18n';
 
-export const data = upstream as unknown as { defaults: Preset; schema: Schema; video: Record<string, any>; audio: any[]; builtins: { 名称: string; 数据: Preset }[] };
+export const data = upstream as unknown as { defaults: Preset; schema: Schema; segments: { minutes: number[]; minimum: number[] }; video: Record<string, any>; audio: any[]; builtins: { 名称: string; 数据: Preset }[] };
 export const schema = data.schema;
 export const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 export function matchesFieldType(value: unknown, spec: Schema): boolean {
@@ -87,7 +87,7 @@ export const groups = ['输出', '解码', '编码器', '画面', '字幕', '质
 export function groupFor(key: string): string {
   if (/^(输出|计算机)/.test(key)) { return '输出'; }
   if (key.startsWith('解码')) { return '解码'; }
-  if (key.startsWith('视频参数_编码器') || key.includes('视频帧服务器')) { return '编码器'; }
+  if (/^视频参数_(编码器|分段|视频帧服务器)/.test(key)) { return '编码器'; }
   if (key.includes('烧录字幕')) { return '字幕'; }
   if (/视频参数_(比特率|质量控制)/.test(key)) { return '质量'; }
   if (key.includes('色彩管理')) { return '色彩'; }

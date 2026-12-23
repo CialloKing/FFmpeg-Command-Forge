@@ -1,5 +1,7 @@
 {
   "fields": {
+    "分段分钟": "Segment duration",
+    "分段最低分钟": "Minimum input duration for segmentation",
     "预设备注": "Preset notes",
     "预设文件版本": "Preset format version",
     "输出容器": "Output container",

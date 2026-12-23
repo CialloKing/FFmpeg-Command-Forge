@@ -1,3 +1,4 @@
+import { windowsSegmentHelpers, windowsSegments, posixSegmentHelpers, posixSegments } from './segment-scripts';
 import type { CommandPlan, CommandStage, Issue, RenderedPlan, ScriptFile, Shell } from './types';
 import { windowsQuote } from './arguments';
 import { sourceText, type Translate } from './i18n';
@@ -25,6 +26,7 @@ function* windowsStatements(plan: CommandPlan, legacy: boolean, t: Translate): G
   const lines = ["$ErrorActionPreference = 'Stop'"];
   if (plan.context.cwd) { lines.push(`Set-Location -LiteralPath ${psQuote(plan.context.cwd)}`); }
   lines.push(...(yield* windowsPreflightParts(plan, t)));
+  if (plan.tasks.some(task => task.stages[0]?.kind === 'probe')) { lines.push(windowsSegmentHelpers); }
   if (plan.tasks.some(task => task.stagedOutput || task.stages.some(stage => stage.passlogArg !== undefined))) {
     lines.push("function New-ForgeScratch($parent) { $name = '.forge-' + [guid]::NewGuid().ToString('N'); (New-Item -ItemType Directory -Path ([IO.Path]::Combine($parent,$name))).FullName }");
   }
@@ -51,25 +53,30 @@ function* windowsStatements(plan: CommandPlan, legacy: boolean, t: Translate): G
       const base64 = b64(new TextEncoder().encode(asset.content));
       body.push(`New-ForgeAsset ${psQuote(withoutExtension(asset.path, pathStyle(plan.context.platform)))} ${psQuote(extension(asset.path, pathStyle(plan.context.platform)))} ([Convert]::FromBase64String(${psQuote(base64)}))`);
     }
-    for (const stage of task.stages) {
+    const invoke = (stage: CommandStage) => {
       const args = stage.args.map((arg, i) => {
+        const slot = stage.segmentArgs?.[i];
+        if (slot) { return '$forge_' + slot; }
         if (i === stage.assetArg) { return '$forgeAssets[0]'; }
         if (i === stage.passlogArg) { return '([IO.Path]::Combine($forgeScratch,\'pass\'))'; }
         if (task.stagedOutput && i === stage.mediaOutputArg) { return '$forgeStaged'; }
         if (!usesOutput) { return psQuote(arg); }
         const parts = stage.outputArgs?.[i];
-        return parts ? '(' + parts.map(psQuote).join(' + $forgeOutput + ') + ')' : psQuote(arg);
+        return parts ? '(' + parts.map(psQuote).join(stage.kind === 'segment' ? ' + $forge_part + ' : ' + $forgeOutput + ') + ')' : psQuote(arg);
       });
       if (legacy) {
         // Rebuild Windows quoting after resolving output collisions. No string is interpreted as shell code.
+        const statements: string[] = [];
         const argv = args.join(', ');
-        body.push(`$forgeArgs = @(${argv})`);
-        body.push(String.raw`$forgeQuoted = @($forgeArgs | ForEach-Object { '"' + ([regex]::Replace([regex]::Replace($_, '(\\*)"', '$1$1\"'), '(\\+)$', '$1$1')) + '"' })`);
-        body.push(processStatement(stage.executable, "($forgeQuoted -join ' ' )", t));
-      } else {
-        body.push(`$PSNativeCommandArgumentPassing = 'Standard'; & ${psQuote(stage.executable)} ${args.join(' ')}; if ($LASTEXITCODE -ne 0) { throw (${psQuote(t('进程失败：'))} + $LASTEXITCODE) }`);
+        statements.push(`$forgeArgs = @(${argv})`);
+        statements.push(String.raw`$forgeQuoted = @($forgeArgs | ForEach-Object { '"' + ([regex]::Replace([regex]::Replace($_, '(\\*)"', '$1$1\"'), '(\\+)$', '$1$1')) + '"' })`);
+        statements.push(processStatement(stage.executable, "($forgeQuoted -join ' ' )", t));
+        return statements.join('; ');
       }
-    }
+      return `$PSNativeCommandArgumentPassing = 'Standard'; & ${psQuote(stage.executable)} ${args.join(' ')}; if ($LASTEXITCODE -ne 0) { throw (${psQuote(t('进程失败：'))} + $LASTEXITCODE) }`;
+    };
+    if (task.stages[0]?.kind === 'probe') { body.push(windowsSegments(task, plan.preset, invoke)); }
+    else { body.push(...task.stages.map(invoke)); }
     if (usesOutput && Object.values(task.preserve).some(Boolean)) {
       body.push(`$forgeSource = Get-Item -LiteralPath ${psQuote(task.input)}; $forgeTarget = Get-Item -LiteralPath ${task.stagedOutput ? '$forgeStaged' : '$forgeOutput'}`);
       for (const [key, property] of [['creation', 'CreationTimeUtc'], ['modification', 'LastWriteTimeUtc'], ['access', 'LastAccessTimeUtc']] as const) { if (task.preserve[key]) { body.push(`$forgeTarget.${property} = $forgeSource.${property}`); } }
@@ -97,6 +104,7 @@ function* posixScript(plan: CommandPlan, t: Translate): Generator<void, string> 
   const fail = ' || { forge_exit_code=$?; exit "$forge_exit_code"; }';
   if (plan.context.cwd) { lines.push(`cd -- ${posixQuote(plan.context.cwd)}${fail}`); }
   lines.push(...(yield* posixPreflightParts(plan, t)));
+  if (plan.tasks.some(task => task.stages[0]?.kind === 'probe')) { lines.push(posixSegmentHelpers); }
   if (plan.tasks.some(task => task.stagedOutput)) {
     const replace = plan.context.platform === 'macos'
       ? '  /usr/bin/perl -e \'rename($ARGV[0],$ARGV[1]) or die "$!\\n"\' -- "$1" "$2"'
@@ -135,17 +143,21 @@ function* posixScript(plan: CommandPlan, t: Translate): Generator<void, string> 
         `printf '%s' ${posixQuote(asset.content)} >&3${fail}`, 'exec 3>&-');
       if (assetIndex === 0) { lines.push('forge_main_asset=$forge_asset'); }
     }
-    for (const stage of task.stages) {
+    const invoke = (stage: CommandStage) => {
       const argv = stage.args.map((arg, i) => {
+        const slot = stage.segmentArgs?.[i];
+        if (slot) { return '"$forge_' + slot + '"'; }
         if (i === stage.assetArg) { return '"$forge_main_asset"'; }
         if (i === stage.passlogArg) { return '"$forge_scratch/pass"'; }
         if (task.stagedOutput && i === stage.mediaOutputArg) { return '"$forge_staged"'; }
         if (!usesOutput) { return posixQuote(arg); }
         const parts = stage.outputArgs?.[i];
-        return parts ? parts.map(posixQuote).join('"$forge_output"') : posixQuote(arg);
+        return parts ? parts.map(posixQuote).join(stage.kind === 'segment' ? '"$forge_part"' : '"$forge_output"') : posixQuote(arg);
       }).join(' ');
-      lines.push(`${posixQuote(stage.executable)} ${argv}${fail}`);
-    }
+      return `${posixQuote(stage.executable)} ${argv}${fail}`;
+    };
+    if (task.stages[0]?.kind === 'probe') { lines.push(posixSegments(task, plan.preset, invoke)); }
+    else { lines.push(...task.stages.map(invoke)); }
     if (usesOutput && (task.preserve.modification || task.preserve.access)) { lines.push(`touch ${task.preserve.modification && task.preserve.access ? '' : task.preserve.modification ? '-m ' : '-a '}-r ${posixQuote(task.input)} "${task.stagedOutput ? '$forge_staged' : '$forge_output'}"${fail}`); }
     if (task.stagedOutput) {
       lines.push(`forge_publish "$forge_staged" "$forge_output" "\${forge_expected_${index}:-}" || { forge_keep=1; printf '%s%s\\n' ${posixQuote(t('已编码文件保留在：'))} "$forge_staged" >&2; exit 1; }`);

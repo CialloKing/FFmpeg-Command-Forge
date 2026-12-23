@@ -89,6 +89,8 @@ test('原版参数与 TypeScript 执行计划保持一致', async () => {
     { name: 'MP4 fast start with manual output', output: mp4, preset: { ...fastStart, 输出_输出文件参数使用方法: '不附加', 自定义参数_之后参数: '"<OutputFile>"' } },
     { name: 'MP4 fast start with full custom command', output: mp4, preset: { ...fastStart, 自定义参数_完全自己写: '-i "<InputFile>" "<OutputFile>"' } },
     { name: 'MP4 fast start requires preset .mp4 suffix', output: mp4, preset: { ...fastStart, 输出容器: 'mp4' } },
+    { name: 'segment video', expectReady: true, preset: { 视频参数_分段分钟: 1, 视频参数_编码器_具体编码: 'libx264' } },
+    { name: 'segment with chapters', expectReady: true, output: mp4, preset: { ...fastStart, 视频参数_分段分钟: 2, 视频参数_分段最低分钟: 10, 视频参数_编码器_具体编码: 'libx264', 视频参数_分辨率: '640x360', 音频参数_编码器_代号: 'aac.native', 音频参数_响度标准化_启用调整目标响度: true, 音频参数_响度标准化_目标响度: '-16', 章节_来源: '文本文档', 章节_文件路径: 'chapters.txt' } },
     { name: 'precise seek', preset: { 剪辑区间_方法: '精剪空降解码', 剪辑区间_入点: '00:00:10', 剪辑区间_出点: '00:00:12', 剪辑区间_向前解码多久秒: '2.0' } },
     { name: 'trim', preset: { 剪辑区间_方法: 'Trim滤镜', 剪辑区间_入点: '00:00:01', 剪辑区间_出点: '00:00:02', 音频参数_编码器_代号: 'aac.native' } },
     { name: 'seconds and minutes', expectReady: true, preset: { 剪辑区间_方法: 'Trim滤镜', 剪辑区间_入点: '10', 剪辑区间_出点: '1:02.5' } },
@@ -140,6 +142,20 @@ test('原版参数与 TypeScript 执行计划保持一致', async () => {
       assert.deepEqual(stage.args, expected, cases[i].name);
       assert.equal(stage.graph, r.滤镜图, cases[i].name);
     });
+  }
+});
+
+test('分段预设往返，冲突设置阻断执行，清单不占用外部输入', async () => {
+  const preset = { 视频参数_分段分钟: 1, 视频参数_分段最低分钟: 10, 视频参数_编码器_具体编码: 'libx264' };
+  const c = defaultContext(); c.inputs = [{ id: 'part', path: 'in.mp4', output: 'out.mp4' }];
+  const doc = importPreset(preset);
+  assert.deepEqual(JSON.parse(exportPreset(doc)), preset);
+  const plan = await buildPlan(doc, c);
+  assert.deepEqual(plan.tasks[0].reads, ['in.mp4']);
+  assert.equal(plan.tasks[0].shortInput?.kind, 'single');
+  for (const conflict of [{ 视频参数_分段分钟: 4 }, { 剪辑区间_方法: '粗剪' }, { 视频参数_编码器_具体编码: 'copy' },
+    { 视频参数_帧速率: '25' }, { 自定义参数_视频滤镜: 'fps=25' }, { 自定义参数_音频参数: '-map 0:a' }, { 视频参数_比特率_控制方式: 'TPE' }]) {
+    assert.equal((await buildPlan(importPreset({ ...preset, ...conflict }), c)).status, 'incompatible');
   }
 });
 

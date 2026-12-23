@@ -30,8 +30,9 @@ function quality(a: Preset, parts: string[], selector: string, phase: string): v
   raw(parts, extra);
 }
 export interface GraphResult { graph: string; maps: string[]; outputFilters: string[]; video: string[]; audio: string[]; videoCount: number; audioCount: number; subtitleCount: number; requestVideo: boolean; requestAudio: boolean; videoFiltered: boolean; audioFiltered: boolean }
-export function encode(a: Preset, g: GraphResult, phase: string, passlog: string, gifOutput: boolean, appendCustom: (args: string[], text: string) => void): string[] {
-  const result: string[] = [], video = videoCodec(a), audio = audioCodec(a);
+type AppendCustom = (args: string[], text: string) => void;
+export function encodeVideo(a: Preset, g: GraphResult, phase: string, gifOutput: boolean, appendCustom: AppendCustom): string[] {
+  const result: string[] = [], video = videoCodec(a);
   if (video?.命令行编码器名) {
     if (video.是否禁用) { result.push('-vn'); }
     else if (!g.video.length) { add(result, '-c:v', video.命令行编码器名); }
@@ -56,6 +57,11 @@ export function encode(a: Preset, g: GraphResult, phase: string, passlog: string
     }
   }
   appendCustom(result, a.自定义参数_视频参数);
+  return result;
+}
+export function encode(a: Preset, g: GraphResult, phase: string, passlog: string, gifOutput: boolean, appendCustom: AppendCustom): string[] {
+  const result = phase === 'merge' ? ['-c:v:0', 'copy'] : encodeVideo(a, g, phase, gifOutput, appendCustom);
+  const audio = audioCodec(a);
   if (audio && phase !== 'pass1') {
     if (audio.是否禁用) { result.push('-an'); }
     else if (!(audio.是否复制流 && g.audioFiltered)) {
