@@ -6,7 +6,8 @@ Imports System.Text.RegularExpressions
 
 Partial Public Class 预设管理_v6
     Public Shared Sub 初始化空集合(a As 预设数据_v6)
-        If a Is Nothing Then Exit Sub
+        ' 面板数据可变；并发执行、预览和持久化不能再重写共享快照的滤镜顺序。
+        If a Is Nothing OrElse a.是队列快照 Then Exit Sub
         If a.视频参数_超分_直接面板 Is Nothing Then a.视频参数_超分_直接面板 = New 预设数据_v6.超分数据单片结构
         If a.视频参数_超分_滤镜叠加策略组 Is Nothing Then a.视频参数_超分_滤镜叠加策略组 = Array.Empty(Of 预设数据_v6.超分数据单片结构)()
         If a.滤镜排序系统 Is Nothing Then a.滤镜排序系统 = Array.Empty(Of 预设数据_v6.滤镜排序单片结构)()

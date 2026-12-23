@@ -24,6 +24,8 @@ Partial Public Class 预设管理_v6
         End Select
         Return 标识符.ToString()
     End Function
+    Private Shared ReadOnly 分段分钟 As Integer() = {0, 1, 2, 3, 5, 10, 15, 20, 30, 60}
+    Private Shared ReadOnly 分段最低分钟 As Integer() = {0, 10, 20, 30, 60}
     Private Shared Function 生成解码参数(a As 预设数据_v6, Optional 仅初始化硬件 As Boolean = False) As String
         Dim parts As New List(Of String)
         If Not 仅初始化硬件 Then
@@ -72,18 +74,20 @@ Partial Public Class 预设管理_v6
         Return stem & suffixPart & finalExt
     End Function
 
-    Private Shared Function 生成编码参数(a As 预设数据_v6, 阶段 As 预设数据_v6.命令行阶段, 视频选择器 As List(Of String), 音频选择器 As List(Of String), 请求视频输出 As Boolean, 请求音频输出 As Boolean, 视频来自滤镜 As Boolean, 音频来自滤镜 As Boolean, 输入文件 As String, 输出文件 As String, Optional 仅视频 As Boolean = False) As String
+    Private Shared Function 生成编码参数(a As 预设数据_v6, 阶段 As 预设数据_v6.命令行阶段, 视频选择器 As List(Of String), 音频选择器 As List(Of String), 请求视频输出 As Boolean, 请求音频输出 As Boolean, 视频来自滤镜 As Boolean, 音频来自滤镜 As Boolean, 输入文件 As String, 输出文件 As String, Optional 仅视频 As Boolean = False, Optional 合并分段 As Boolean = False) As String
         Dim parts As New List(Of String)
         Dim 编码器 = 视频编码器数据库_v6.获取编码器数据(a.视频参数_编码器_具体编码)
-        If 编码器 IsNot Nothing AndAlso 编码器.命令行编码器名 <> "" Then
+        If 合并分段 Then
+            parts.Add("-c:v:0 copy")
+        ElseIf 编码器 IsNot Nothing AndAlso 编码器.命令行编码器名 <> "" Then
             If 编码器.是否禁用 Then
                 parts.Add("-vn")
             Else
                 添加按流视频编码参数(parts, 编码器, If(视频选择器, New List(Of String)), 视频来自滤镜)
             End If
         End If
-        If 请求视频输出 Then 添加按流视频附加参数(parts, a, 阶段, If(视频选择器, New List(Of String)), 视频来自滤镜)
-        AddRaw(parts, 应用自定义参数通配字符串(a.自定义参数_视频参数, 输入文件, 输出文件))
+        If 请求视频输出 AndAlso Not 合并分段 Then 添加按流视频附加参数(parts, a, 阶段, If(视频选择器, New List(Of String)), 视频来自滤镜)
+        If Not 合并分段 Then AddRaw(parts, 应用自定义参数通配字符串(a.自定义参数_视频参数, 输入文件, 输出文件))
         If 仅视频 Then Return String.Join(" ", parts.Where(Function(x) x <> ""))
 
         Dim 音频 = 音频编码器数据库_v6.获取编码器数据(a.音频参数_编码器_代号)

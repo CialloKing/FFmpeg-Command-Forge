@@ -48,7 +48,7 @@ export function associatedProbe(task: InputTask, resolvedPath: string) {
   return probe?.path === task.path && (probe.resolvedPath ?? task.path) === resolvedPath ? probe.data : undefined;
 }
 export function probeStage(input: string, taskId: string, c: ExecutionContext, t: Translate = sourceText): CommandStage { return { name: t('探测媒体信息'), kind: 'probe', executable: c.ffprobe, args: ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', input], graph: '', maps: [], taskId }; }
-function clip(a: Preset): { before: string[]; after: string[] } {
+function clip(a: Preset, duration?: number): { before: string[]; after: string[] } {
   const before: string[] = [], after: string[] = [], start = a.剪辑区间_入点.trim(), end = a.剪辑区间_出点.trim(), mode = a.剪辑区间_方法;
   if (!start && !end) { return { before, after }; }
   const common = (to: string[]) => { add(to, '-ss', start); add(to, '-to', end); };
@@ -59,7 +59,11 @@ function clip(a: Preset): { before: string[]; after: string[] } {
     if (start && s !== undefined && back !== undefined && back > 0) { const seek = Math.max(0, s - back); add(before, '-ss', formatSeconds(seek)); add(after, '-ss', formatSeconds(s - seek)); if (end) { const e = seconds(end); add(after, '-to', e === undefined ? end : formatSeconds(Math.max(0, e - seek))); } }
     else { common(before); }
   }
-  if (mode === 5) { add(before, '-ss', start); const e = seconds(end), s = seconds(start); add(before, '-t', e === undefined ? end : formatSeconds(Math.max(0, e - (s ?? 0)))); }
+  if (mode === 5) {
+    add(before, '-ss', start);
+    const e = seconds(end), limit = duration && duration > 0 ? duration : Infinity;
+    add(before, '-t', e === undefined ? end : formatSeconds(Math.max(0, Math.min(e, limit) - (seconds(start) ?? 0))));
+  }
   return { before, after };
 }
 function nameFor(a: Preset, input: string, c: ExecutionContext, taskId: string): string {
@@ -248,7 +252,8 @@ export async function buildPlan(doc: PresetDocument, context: ExecutionContext, 
     }
     const probe = associatedProbe(task, input);
     probes.push(probeStage(input, task.id, c, t));
-    if (!custom && [5, 6].includes(a.剪辑区间_方法) && (probe?.format?.duration === undefined || probe?.format?.duration === null || probe?.format?.duration === '' || !Number.isFinite(Number(probe?.format?.duration)))) { problem('missing', t('{0}：此剪辑方式需要导入 ffprobe 时长信息', filename(input, style)), contextTarget(['probe'], task.id)); }
+    const duration = seconds(String(probe?.format?.duration ?? ''));
+    if (!custom && [5, 6].includes(a.剪辑区间_方法) && (a.剪辑区间_入点.trim() || a.剪辑区间_出点.trim()) && !duration) { problem('missing', t('{0}：此剪辑方式需要导入 ffprobe 时长信息', filename(input, style)), contextTarget(['probe'], task.id)); }
     if (!custom && external && c.platform !== 'windows' && /^[A-Za-z]:[\\/]/.test(external)) { problem('missing', t('外部字幕仍是 Windows 路径，请显式映射到目标系统'), contextTarget(['subtitle'], task.id)); }
     if (!custom && a.视频参数_烧录字幕_滤镜选择 && !a.视频参数_烧录字幕_自己写滤镜取代所有设置) {
       if (a.视频参数_烧录字幕_字幕来源是外部文件 === 1 && !external) { problem('missing', t('{0}：请选择实际字幕路径；候选 {1}', filename(input, style), subtitleCandidates(a, input, style).join('、')), contextTarget(['subtitle'], task.id)); }
@@ -282,7 +287,7 @@ export async function buildPlan(doc: PresetDocument, context: ExecutionContext, 
         streams = summarizeStreams(args, true);
       }
       else {
-        const clipping = clip(a), g = buildGraph(a, input, output, phase === 'pass1', external, outputMarker, style), extra = phase === 'pass1' ? { inputs: [], outputs: [] } : extraOutputs(a, g, input, output, sidecars, outputMarker, style);
+        const clipping = clip(a, duration), g = buildGraph(a, input, output, phase === 'pass1', external, outputMarker, style), extra = phase === 'pass1' ? { inputs: [], outputs: [] } : extraOutputs(a, g, input, output, sidecars, outputMarker, style);
         appendCustom(args, a.自定义参数_开头参数);
         args.push('-hide_banner');
         if (managed && phase !== 'pass1') { overwriteArg = args.length; }

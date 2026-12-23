@@ -5,6 +5,8 @@ import { colorMetadata, colorRange, colorValue } from './filters';
 
 export function videoCodec(a: Preset): any {
   const key = a.视频参数_编码器_具体编码;
+  // 旧版 av2 与 avmenc 的选项均为空，按自定义编码器处理会额外生成 -preset 等参数。
+  if (key.toLowerCase() === 'av2') { return { ...data.video.avmenc, 名称: 'av2', 命令行编码器名: 'av2' }; }
   return Object.entries(data.video).find(([k]) => k.toLowerCase() === key.toLowerCase())?.[1] || (key ? { 命令行编码器名: key, 是否复制流: key === 'copy', 是否禁用: key === '-vn' } : undefined);
 }
 export function audioCodec(a: Preset): any { return data.audio.find(x => x.私有ID.toLowerCase() === a.音频参数_编码器_代号.toLowerCase()); }

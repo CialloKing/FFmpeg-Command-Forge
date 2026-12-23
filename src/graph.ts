@@ -78,7 +78,7 @@ function trimFilter(a: Preset, audio: boolean): string {
   const convert = (s: string) => { const n = seconds(s); return n !== undefined ? formatSeconds(n) : s.includes(':') ? '' : s.trim(); };
   const start = convert(a.剪辑区间_入点), end = convert(a.剪辑区间_出点);
   if (!start && !end) { return ''; }
-  if (a.剪辑区间_方法 === 6) { const expression = start && end ? `not(between(t,${start},${end}))` : start ? `lt(t,${start})` : `gt(t,${end})`; return audio ? `aselect='${expression}',asetpts=N/SR/TB` : `select='${expression}',setpts=N/FRAME_RATE/TB`; }
+  if (a.剪辑区间_方法 === 6) { const expression = start && end ? `lt(t,${start})+gte(t,${end})` : start ? `lt(t,${start})` : `gte(t,${end})`; return audio ? `aselect='${expression}',asetpts=N/SR/TB` : `select='${expression}',setpts=N/FRAME_RATE/TB`; }
   return `${audio ? 'atrim' : 'trim'}=${[start ? 'start=' + start : '', end ? 'end=' + end : ''].filter(Boolean).join(':')},${audio ? 'asetpts' : 'setpts'}=PTS-STARTPTS`;
 }
 export function buildGraph(a: Preset, input: string, output: string, firstPass = false, external?: string, outputReference = output, style: PathStyle = 'windows'): GraphResult {

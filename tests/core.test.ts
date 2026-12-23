@@ -91,7 +91,10 @@ test('原版参数与 TypeScript 执行计划保持一致', async () => {
     { name: 'MP4 fast start requires preset .mp4 suffix', output: mp4, preset: { ...fastStart, 输出容器: 'mp4' } },
     { name: 'precise seek', preset: { 剪辑区间_方法: '精剪空降解码', 剪辑区间_入点: '00:00:10', 剪辑区间_出点: '00:00:12', 剪辑区间_向前解码多久秒: '2.0' } },
     { name: 'trim', preset: { 剪辑区间_方法: 'Trim滤镜', 剪辑区间_入点: '00:00:01', 剪辑区间_出点: '00:00:02', 音频参数_编码器_代号: 'aac.native' } },
-    { name: 'TimeSpan compatibility', preset: { 剪辑区间_方法: 'Trim滤镜', 剪辑区间_入点: '1:2:.3', 剪辑区间_出点: '1:2:03.0001234567' } },
+    { name: 'seconds and minutes', expectReady: true, preset: { 剪辑区间_方法: 'Trim滤镜', 剪辑区间_入点: '10', 剪辑区间_出点: '1:02.5' } },
+    { name: 'clamp to duration', duration: '30.5', expectReady: true, preset: { 剪辑区间_方法: '掐头去尾', 剪辑区间_入点: '10', 剪辑区间_出点: '42' } },
+    { name: 'empty interval', expectReady: true, preset: { 剪辑区间_方法: '掐头去尾' } },
+    { name: 'keep end frame', duration: '30', preset: { 剪辑区间_方法: '剔除中间', 剪辑区间_出点: '2' } },
     { name: 'remove middle', duration: '30.0', preset: { 剪辑区间_方法: '剔除中间', 剪辑区间_入点: '00:00:01', 剪辑区间_出点: '00:00:02', 音频参数_编码器_代号: 'aac.native' } },
     { name: 'full custom', preset: { 自定义参数_完全自己写: '-i "<InputFile>" -metadata title="a & b" "<OutputFile>"' } },
     { name: 'quoted custom directory and literal dollar', input: 'D:\\素材\\cash$$.mp4', preset: { 自定义参数_完全自己写: '-i "<InputFile>" -metadata "comment=<InputFilePath>" "<OutputFile>"' } },
@@ -116,7 +119,7 @@ test('原版参数与 TypeScript 执行计划保持一致', async () => {
   const results = oracle.stdout.trim().split(/\r?\n/).map(x => JSON.parse(x));
   for (let i = 0; i < cases.length; i++) {
     const sampleInput = requests[i].input;
-    const context = defaultContext(); context.inputs = [{ id: 'test', path: sampleInput, output: requests[i].output, probe: { path: sampleInput, data: { format: { duration: cases[i].duration || '30.0' }, streams: [] } } }];
+    const context = defaultContext(); context.inputs = [{ id: 'test', path: sampleInput, output: requests[i].output, probe: cases[i].duration ? { path: sampleInput, data: { format: { duration: cases[i].duration } } } : undefined }];
     const plan = await buildPlan(importPreset(cases[i].preset), context);
     if (cases[i].expectReady) { assert.equal(plan.status, 'ready', JSON.stringify(plan.issues)); }
     assert.equal(results[i].error, undefined, cases[i].name);
@@ -138,6 +141,13 @@ test('原版参数与 TypeScript 执行计划保持一致', async () => {
       assert.equal(stage.graph, r.滤镜图, cases[i].name);
     });
   }
+});
+
+test('旧版 av2 预设保留命令名及原有空选项', async () => {
+  const legacy = { 视频参数_编码器_具体编码: 'av2', 视频参数_编码器_编码预设: 'slow' };
+  const c = defaultContext(); c.inputs = [{ id: 'old', path: 'in.mp4', output: 'out.mkv' }];
+  const plan = await buildPlan(importPreset(legacy), c);
+  assert.deepEqual(plan.tasks[0].stages[0].args.slice(-3), ['-c:v:0', 'av2', 'out.mkv']);
 });
 
 test('GIF 循环只作用于 GIF 输出，旧预设保留原有字段', async () => {
@@ -174,11 +184,11 @@ test('旧预设缺少 MP4 索引前置字段时保持默认行为，逐项替换
   assert.deepEqual(previous.tasks.map(task => task.stages[0].args.includes('-movflags')), [false, false]);
 });
 
-test('TimeSpan 边界与原版 .NET 10 行为一致', () => {
-  const values = ['1', '+1', '10.0', '1.2', '1:2:.3', '1:2:03.0001234567', '1:2:3.12345678', '1.02:03', '1:02:03:04', '24:00', '25:00:00', '00:60', '1.25:00:00', '-1:2:3.5', '1:2:3.00000001', '1:2:3.00012345678'];
+test('剪辑秒数和时钟格式与上游解析一致', () => {
+  const values = ['1', '+1', '-1', '1e2', '90:00', '1:60:00', '1:02.5', '10.0', '1.2', '1:2:.3', '1:2:03.0001234567', '1:2:3.12345678', '1.02:03', '1:02:03:04', '24:00', '25:00:00', '00:60', '1.25:00:00', '-1:2:3.5', '1:2:3.00000001', '1:2:3.00012345678'];
   const result = spawnSync('dotnet', ['tools/oracle/bin/Debug/net10.0/Oracle.dll', '--times', ...values], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
-  for (const item of JSON.parse(result.stdout)) { const fallback = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(item.text) ? Number(item.text) : undefined; assert.equal(seconds(item.text), item.ok ? item.seconds : fallback, item.text); }
+  for (const item of JSON.parse(result.stdout)) { assert.equal(seconds(item.text), item.ok ? item.seconds : undefined, item.text); }
 });
 
 test('Windows 参数引用往返与原生 CommandLineToArgvW 一致', () => {

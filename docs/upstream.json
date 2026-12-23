@@ -1,19 +1,27 @@
 {
   "repository": "https://github.com/Lake1059/FFmpegFreeUI",
-  "revision": "9f3aa3489866d1357f7009976dd37b748b99c160",
-  "version": "6.6.10",
+  "revision": "8e4eedf0fec32ae57fed5068607daa681f101b88",
+  "version": "6.6.13",
   "sources": [
     {
-      "path": "FFmpegFreeUI/功能/视频编码器数据库_v6.vb",
-      "sha256": "f4ecc2cc05a28b97880d34fb4f170cbc4d029d77c883a1be8ab4a0887b6dd538"
+      "path": "FFmpegFreeUI/功能/编码器数据库/视频编码器数据库_v6.vb",
+      "sha256": "e35b31824717f64d6fca73b93127725b70536331eae06349e7e3024f95e952c9"
     },
     {
-      "path": "FFmpegFreeUI/功能/音频编码器数据库_v6.vb",
+      "path": "FFmpegFreeUI/功能/编码器数据库/音频编码器数据库_v6.vb",
       "sha256": "cf145e8cceaa4fb25e1e79e8821c15ac6d93e7d6de71c15534ecdc6b62b12e0b"
     },
     {
+      "path": "FFmpegFreeUI/功能/编码队列和任务管理/编码进度_v6.vb",
+      "sha256": "4aec48e6b6da0812a35c115c8aa1777c7b3bfe65c50e77f25b38833a690a9c84"
+    },
+    {
+      "path": "FFmpegFreeUI/功能/预设系统/预设分段编码_v6.vb",
+      "sha256": "f4f5e842f9428cb74fecc136864e7fe5e1c34ae11ba0bcb874e3d50c4e87eddd"
+    },
+    {
       "path": "FFmpegFreeUI/功能/预设系统/预设数据_v6.vb",
-      "sha256": "3b53c311d87cb3a782050bb443ee82a7a94db61b29e079f8cda9f24cb7864d24"
+      "sha256": "0ad3f5af505da4cfdd28753ea9dd2418afc639c27de48be217ac1069d5b334b6"
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/开发者内置预设_v6.vb",
@@ -21,11 +29,11 @@
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/预设命令行核心_v6.vb",
-      "sha256": "d01c25e243e3571cadf2f08b2ad4791afb6d65ed1a45eacca2e87ce655752ae0"
+      "sha256": "111a879e76b54d34fcd9d19ee5e9cf8a592ad6834a65c9ba36045bb36fd3fbb8"
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/预设命令行滤镜图_v6.vb",
-      "sha256": "e060b923edddc801e33ac8947295e52fec59cbc01e31a7c86a664d3e53fff211"
+      "sha256": "bb0a01b04dc665096503fbf939a84f3976055668438e9541444074d7fa9cf5fa"
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/预设滤镜排序_v6.vb",
@@ -37,7 +45,7 @@
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/预设区段_剪辑自定义_v6.vb",
-      "sha256": "68971f73bea747b167d89ddefab766861e5cf6f5a37450c901c5331b63b294b3"
+      "sha256": "0170758b90624abc236746968699254c46c81fbbcd5c831fd807bec90ffd7efe"
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/预设区段_画面帧_v6.vb",
@@ -56,22 +64,22 @@
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/预设区段_输出解码编码_v6.vb",
-      "sha256": "c055a7a3f2a512b4994435264bb66b742e80a681daac3e0797ce95ccbc9ed6ed",
-      "start": 252
+      "sha256": "3adb6b26e72eed0f5f9b8cdb3da6d7fd342111333172c04d7300e4fad3d8dfec",
+      "start": 259
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/预设存储_v6.vb",
-      "sha256": "fabb3fbdafeb281183cf247612c430d520f9f897395aea6abbc37a465b7ae099",
-      "start": 97,
-      "end": 114
+      "sha256": "b243c7b09245ebc48b0a07005bcfb8278256f55600ddd063d690e0b928752586",
+      "start": 94,
+      "end": 112
     },
     {
       "path": "FFmpegFreeUI/功能/预设系统/预设面板总览_兼容性_v6.vb",
-      "sha256": "bd48d02715248b60767c72b7d2aa17b2e39d61856671e95e8e9fed2739aea888"
+      "sha256": "881fe9526a31b3e8367aec019e3a486b7de65a3821f6d186efb11d012b4b3525"
     },
     {
       "path": "FFmpegFreeUI/功能/Module1.vb",
-      "sha256": "e64e4f71525259143d5dfc64ae0da25b1f913f190d29b8d68b2a07a41ce309b2"
+      "sha256": "bae54353503280fbd7a71ec8ed05a51bd88afafb0aea56ef77ddd2d0516a7103"
     }
   ]
 }

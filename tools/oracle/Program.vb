@@ -11,9 +11,9 @@ Module Program
         JsonSO.Converters.Add(New JsonStringEnumConverter())
         If args.Contains("--times") Then
             Dim parsed = args.Skip(1).Select(Function(value)
-                                                Dim span As TimeSpan
-                                                Dim ok = TimeSpan.TryParse(value, Globalization.CultureInfo.InvariantCulture, span)
-                                                Return New With {.text = value, .ok = ok, .seconds = If(ok, span.TotalSeconds, 0)}
+                                                Dim seconds As Double
+                                                Dim ok = 编码进度_v6.尝试解析秒(value, seconds)
+                                                Return New With {.text = value, .ok = ok, .seconds = seconds}
                                             End Function).ToArray()
             Console.WriteLine(JsonSerializer.Serialize(parsed, JsonSO))
             Return
@@ -24,6 +24,7 @@ Module Program
             Dim result = New With {
                 .defaults = data,
                 .schema = Describe(GetType(预设数据_v6)),
+                .segments = 预设管理_v6.分段选项(),
                 .video = 视频编码器数据库_v6.全部编码器,
                 .audio = 音频编码器数据库_v6.全部编码器,
                 .builtins = 开发者内置预设_v6.获取全部()
@@ -46,7 +47,8 @@ Module Program
                     Dim output = request.GetProperty("output").GetString()
                     Dim duration As JsonElement
                     Dim durationText = If(request.TryGetProperty("duration", duration), duration.ToString(), "")
-                    Dim result = 预设管理_v6.生成阶段化命令行(a, input, output, durationText)
+                    Dim result = If(a.视频参数_分段分钟 <> 0, 预设管理_v6.生成预览步骤(a, input, output),
+                                    预设管理_v6.生成阶段化命令行(a, input, output, durationText))
                     Console.WriteLine(JsonSerializer.Serialize(result, New JsonSerializerOptions(JsonSO) With {.WriteIndented = False}))
                 End Using
             Catch ex As Exception
@@ -89,19 +91,27 @@ Module Program
 End Module
 
 Partial Public Class 预设管理_v6
+    Public Shared Function 分段选项() As Object
+        Return New With {.minutes = 分段分钟, .minimum = 分段最低分钟}
+    End Function
+
     Public Shared Function 克隆预设数据(source As 预设数据_v6) As 预设数据_v6
         Return JsonSerializer.Deserialize(Of 预设数据_v6)(JsonSerializer.Serialize(source, JsonSO), JsonSO)
     End Function
 End Class
 
+Public Enum FFmpeg功能_v6
+    主要编码任务 = 0
+End Enum
+
 Public Class 设置_v6
     Public Shared Property 实例对象 As New 设置_v6
     Public Property 转译模式 As Boolean = False
     Public Property 自定义视频编码器列表 As New List(Of String)
-    Public Shared Function 获取FFmpeg进程文件名() As String
+    Public Shared Function 获取FFmpeg进程文件名(功能 As FFmpeg功能_v6) As String
         Return "ffmpeg"
     End Function
-    Public Shared Function 获取FFprobe进程文件名() As String
+    Public Shared Function 获取FFprobe进程文件名(功能 As FFmpeg功能_v6) As String
         Return "ffprobe"
     End Function
 End Class

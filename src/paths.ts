@@ -84,35 +84,17 @@ export function substitute(text: string, input: string, output: string, style: P
   for (const [key, value] of Object.entries(replacement)) { text = text.replaceAll(key, () => value); }
   return text;
 }
-// Match .NET TimeSpan.TryParse before Double.TryParse, including its bare-integer day syntax.
+// 两段时钟为分:秒，只有带小时的写法才限制分钟小于 60。
 export function seconds(value: string): number | undefined {
   const v = String(value).trim();
-  if (!v) { return undefined; }
-  const negative = v.startsWith('-'), body = negative ? v.slice(1) : v;
-  const candidates: [string, string, string, string, string][] = [];
-  let m: RegExpMatchArray | null;
-  if (/^\d+$/.test(body)) { candidates.push([body, '0', '0', '0', '']); }
-  if ((m = body.match(/^(\d+)\.(\d+):(\d+)(?::(?:(\d+)(?:\.(\d+))?|\.(\d+)))?$/))) { candidates.push([m[1], m[2], m[3], m[4] || '0', m[5] || m[6] || '']); }
-  if ((m = body.match(/^(\d+):(\d+):(\d+):(?:(\d+)(?:\.(\d+))?|\.(\d+))$/))) { candidates.push([m[1], m[2], m[3], m[4] || '0', m[5] || m[6] || '']); }
-  if ((m = body.match(/^(\d+):(\d+):(\d+)(?:\.(\d+))?$/))) {
-    candidates.push(['0', m[1], m[2], m[3], m[4] || '']);
-    if (!m[4]) { candidates.push([m[1], m[2], m[3], '0', '']); }
+  let n: number;
+  if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v)) {
+    n = Number(v);
+  } else {
+    const clock = /^(?:(\d+):)?(\d{1,2}):([0-5]\d(?:\.\d+)?)$/.exec(v);
+    if (!clock || clock[1] !== undefined && Number(clock[2]) >= 60) { return undefined; }
+    n = Number(clock[1] ?? 0) * 3600 + Number(clock[2]) * 60 + Number(clock[3]);
   }
-  if ((m = body.match(/^(\d+):(\d+):\.(\d+)$/))) { candidates.push(['0', m[1], m[2], '0', m[3]]); }
-  if ((m = body.match(/^(\d+):(\d+)$/))) { candidates.push(['0', m[1], m[2], '0', '']); }
-  for (const [days, hours, minutes, secs, fraction] of candidates) {
-    if ([days, hours, minutes, secs, fraction || '0'].some(n => Number(n) > 2147483647) || Number(days) > 10675199 || Number(hours) > 23 || Number(minutes) > 59 || Number(secs) > 59) { continue; }
-    if (fraction && fraction[0] !== '0' && Number(fraction) > 9999999) { continue; }
-    // .NET 10 rounds accepted fractions to 100-nanosecond ticks, away from zero.
-    const f = fraction ? BigInt(fraction) : 0n, scale = fraction.length;
-    const divisor = scale > 7 ? 10n ** BigInt(scale - 7) : 1n;
-    const fractionTicks = scale <= 7 ? f * 10n ** BigInt(7 - scale) : (f + divisor / 2n) / divisor;
-    const ticks = ((BigInt(days) * 24n + BigInt(hours)) * 3600n + BigInt(minutes) * 60n + BigInt(secs)) * 10000000n + fractionTicks;
-    if (ticks > (negative ? 9223372036854775808n : 9223372036854775807n)) { continue; }
-    return (negative ? -1 : 1) * Number(ticks) / 10000000;
-  }
-  // NumberStyles.Float does not accept JavaScript hexadecimal or binary literals.
-  const n = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v) ? Number(v) : NaN;
-  return Number.isFinite(n) ? n : undefined;
+  return n >= 0 && n < 922337203685.4776 ? n : undefined; // TimeSpan.MaxValue.TotalSeconds
 }
 export const formatSeconds = (n: number) => Number((Math.sign(n) * Math.round(Math.abs(n) * 1e6) / 1e6).toFixed(6)).toString();
