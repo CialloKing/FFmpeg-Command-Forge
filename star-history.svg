@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
   <title id="title">CialloKing/FFmpeg-Command-Forge Star History</title>
-  <desc id="desc">Star history through 2027-01-01.</desc>
+  <desc id="desc">Star history through 2027-01-02.</desc>
   <rect x="0.5" y="0.5" width="719" height="359" rx="8" fill="#ffffff" stroke="#d0d7de"/>
   <text x="70" y="38" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="26" font-weight="600">FFmpeg-Command-Forge Star History</text>
   <text x="690" y="38" text-anchor="end" fill="#24292f" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600">3 Stars</text>
@@ -14,9 +14,9 @@
   <text x="58" y="71" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">3</text>
   <line x1="70" y1="302" x2="690" y2="302" stroke="#8c959f" stroke-width="1"/>
   <text x="70" y="338" text-anchor="start" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-11-06</text>
-  <text x="269.29" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-11-24</text>
-  <text x="490.71" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-12-14</text>
-  <text x="690" y="338" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2027-01-01</text>
-  <path data-series="stars" d="M 70 222.67 L 81.07 222.67 L 92.14 222.67 L 103.21 222.67 L 114.29 222.67 L 125.36 222.67 L 136.43 222.67 L 147.5 222.67 L 158.57 222.67 L 169.64 222.67 L 180.71 222.67 L 191.79 222.67 L 202.86 222.67 L 213.93 222.67 L 225 222.67 L 236.07 222.67 L 247.14 222.67 L 258.21 222.67 L 269.29 222.67 L 280.36 143.33 L 291.43 143.33 L 302.5 143.33 L 313.57 143.33 L 324.64 143.33 L 335.71 143.33 L 346.79 143.33 L 357.86 143.33 L 380 143.33 L 391.07 143.33 L 402.14 143.33 L 413.21 143.33 L 424.29 143.33 L 435.36 143.33 L 446.43 143.33 L 457.5 143.33 L 468.57 143.33 L 479.64 143.33 L 490.71 143.33 L 501.79 143.33 L 512.86 143.33 L 523.93 143.33 L 535 143.33 L 546.07 143.33 L 557.14 143.33 L 568.21 143.33 L 579.29 64 L 590.36 64 L 601.43 64 L 612.5 64 L 623.57 64 L 634.64 64 L 645.71 64 L 656.79 64 L 667.86 64 L 678.93 64 L 690 64" fill="none" stroke="#0969da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  <text x="276.67" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-11-25</text>
+  <text x="483.33" y="338" text-anchor="middle" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2026-12-14</text>
+  <text x="690" y="338" text-anchor="end" fill="#57606a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20">2027-01-02</text>
+  <path data-series="stars" d="M 70 222.67 L 80.88 222.67 L 91.75 222.67 L 102.63 222.67 L 113.51 222.67 L 124.39 222.67 L 135.26 222.67 L 146.14 222.67 L 157.02 222.67 L 167.89 222.67 L 178.77 222.67 L 189.65 222.67 L 200.53 222.67 L 211.4 222.67 L 222.28 222.67 L 233.16 222.67 L 244.04 222.67 L 254.91 222.67 L 265.79 222.67 L 276.67 143.33 L 287.54 143.33 L 298.42 143.33 L 309.3 143.33 L 320.18 143.33 L 331.05 143.33 L 341.93 143.33 L 352.81 143.33 L 374.56 143.33 L 385.44 143.33 L 396.32 143.33 L 407.19 143.33 L 418.07 143.33 L 428.95 143.33 L 439.82 143.33 L 450.7 143.33 L 461.58 143.33 L 472.46 143.33 L 483.33 143.33 L 494.21 143.33 L 505.09 143.33 L 515.96 143.33 L 526.84 143.33 L 537.72 143.33 L 548.6 143.33 L 559.47 143.33 L 570.35 64 L 581.23 64 L 592.11 64 L 602.98 64 L 613.86 64 L 624.74 64 L 635.61 64 L 646.49 64 L 657.37 64 L 668.25 64 L 679.12 64 L 690 64" fill="none" stroke="#0969da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
   <circle data-series="stars" cx="690" cy="64" r="4.5" fill="#0969da" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke"/>
 </svg>
